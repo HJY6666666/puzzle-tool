@@ -2,146 +2,29 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>自定义拼图工具</title>
+<title>FotoJet 风格拼图工具</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; color: #333; background: #f5f6f8; overflow: hidden; }
+  html, body { height: 100%; font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; color: #333; background: #1e1e1e; overflow: hidden; }
   body { display: flex; }
 
-  /* ========== 左侧导航栏 ========== */
-  .sidebar {
-    width: 72px;
+  /* 顶部栏 */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 56px;
     background: #2c3e50;
     color: #fff;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    padding: 16px 0;
-    flex-shrink: 0;
-  }
-  .nav-item {
-    width: 100%;
-    padding: 16px 0;
-    text-align: center;
-    cursor: pointer;
-    color: #cfd8dc;
-    font-size: 12px;
-    transition: all 0.2s;
-    border-left: 3px solid transparent;
-  }
-  .nav-item:hover { color: #fff; background: rgba(255,255,255,0.05); }
-  .nav-item.active { color: #fff; background: rgba(255,255,255,0.1); border-left-color: #29b6f6; }
-  .nav-item .icon { font-size: 22px; display: block; margin-bottom: 4px; }
-
-  /* ========== 中间版式区 ========== */
-  .middle {
-    width: 460px;
-    background: #fff;
-    border-right: 1px solid #e6e8eb;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-  }
-  .middle-header {
-    padding: 14px 18px;
-    border-bottom: 1px solid #e6e8eb;
-  }
-  .category-select {
-    width: 100%;
-    padding: 10px 14px;
-    border: 1px solid #e0e3e7;
-    border-radius: 6px;
-    background: #fff;
-    font-size: 14px;
-    color: #333;
-    cursor: pointer;
-    appearance: none;
-    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23999'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
-    background-repeat: no-repeat;
-    background-position: right 10px center;
-    background-size: 18px;
-  }
-  .layout-grid {
-    flex: 1;
-    overflow-y: auto;
-    padding: 18px;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    align-content: start;
-  }
-  .layout-card {
-    aspect-ratio: 1;
-    background: #b0bec5;
-    border-radius: 4px;
-    cursor: pointer;
-    padding: 4px;
-    display: grid;
-    gap: 3px;
-    transition: transform 0.15s, box-shadow 0.15s;
-    overflow: hidden;
-    position: relative;
-  }
-  .layout-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-  .layout-card.selected { box-shadow: 0 0 0 2px #29b6f6; }
-  .layout-card .vip-badge {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    background: #ff9800;
-    color: #fff;
-    border-radius: 3px;
-    padding: 2px 4px;
-    font-size: 9px;
-    font-weight: bold;
-    z-index: 2;
-  }
-  .layout-card > div {
-    background: rgba(255,255,255,0.55);
-    border-radius: 1px;
-  }
-
-  /* ========== 底部参数控制 ========== */
-  .control-bar {
-    border-top: 1px solid #e6e8eb;
-    padding: 14px 18px;
-    background: #fafbfc;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .control-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #555; }
-  .control-row label { min-width: 50px; }
-  .control-row input[type="range"] { flex: 1; }
-  .control-row .value { min-width: 40px; text-align: right; color: #29b6f6; font-weight: 500; }
-  .control-row select, .control-row input[type="color"] {
-    flex: 1;
-    padding: 6px 8px;
-    border: 1px solid #e0e3e7;
-    border-radius: 4px;
-    background: #fff;
-    cursor: pointer;
-  }
-
-  /* ========== 右侧画布区 ========== */
-  .canvas-area {
-    flex: 1;
-    background: #ecedf0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    position: relative;
-  }
-  .top-bar {
-    background: #fff;
-    border-bottom: 1px solid #e6e8eb;
-    padding: 10px 18px;
-    display: flex;
     justify-content: space-between;
-    align-items: center;
+    padding: 0 18px;
+    z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
   }
-  .top-bar .title { font-size: 15px; font-weight: 600; color: #2c3e50; }
-  .top-bar .actions { display: flex; gap: 8px; }
+  .topbar .logo { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .topbar .actions { display: flex; gap: 10px; }
+
   .btn {
     padding: 8px 16px;
     border: none;
@@ -150,34 +33,127 @@
     font-size: 13px;
     font-weight: 500;
     transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   .btn-primary { background: #29b6f6; color: #fff; }
   .btn-primary:hover { background: #1e9bd7; }
-  .btn-secondary { background: #fff; color: #555; border: 1px solid #e0e3e7; }
-  .btn-secondary:hover { background: #f5f6f8; }
+  .btn-secondary { background: rgba(255,255,255,0.1); color: #fff; }
+  .btn-secondary:hover { background: rgba(255,255,255,0.2); }
+  .btn-danger { background: #f44336; color: #fff; }
+  .btn-danger:hover { background: #d32f2f; }
+  .btn-icon { width: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 4px; }
 
-  /* 图片编辑工具栏 */
-  .image-edit-toolbar {
-    position: absolute;
-    top: 66px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-    padding: 10px 16px;
-    display: none;
+  /* 左侧工具栏 */
+  .sidebar {
+    position: fixed;
+    top: 56px; left: 0; bottom: 0;
+    width: 72px;
+    background: #263238;
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 12px;
-    z-index: 200;
-    border: 1px solid #e6e8eb;
+    padding: 12px 0;
+    z-index: 999;
   }
-  .image-edit-toolbar.show { display: flex; }
-  .image-edit-toolbar label { font-size: 13px; color: #555; }
-  .image-edit-toolbar input[type="range"] { width: 140px; }
-  .image-edit-toolbar .edit-value { min-width: 44px; font-size: 13px; color: #29b6f6; text-align: right; }
-  .image-edit-toolbar .hint { font-size: 12px; color: #999; margin-left: 4px; }
+  .tool-item {
+    width: 64px;
+    padding: 12px 4px;
+    text-align: center;
+    cursor: pointer;
+    color: #b0bec5;
+    font-size: 11px;
+    transition: all 0.15s;
+    border-radius: 8px;
+    margin: 2px 0;
+  }
+  .tool-item:hover { color: #fff; background: rgba(255,255,255,0.05); }
+  .tool-item.active { color: #fff; background: #29b6f6; }
+  .tool-item .icon { font-size: 22px; display: block; margin-bottom: 4px; }
 
+  /* 左侧面板 */
+  .panel {
+    position: fixed;
+    top: 56px; left: 72px; bottom: 0;
+    width: 320px;
+    background: #fff;
+    border-right: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    z-index: 998;
+    box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+  }
+  .panel-header {
+    padding: 16px;
+    border-bottom: 1px solid #eee;
+    font-size: 15px;
+    font-weight: 600;
+    color: #2c3e50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+  }
+
+  /* 版式分类 */
+  .category-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .category-tab {
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #f0f0f0;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    color: #555;
+    transition: all 0.15s;
+  }
+  .category-tab:hover { background: #e0e0e0; }
+  .category-tab.active { background: #29b6f6; color: #fff; }
+
+  /* 版式网格 */
+  .layout-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .layout-card {
+    aspect-ratio: 1;
+    background: #f5f5f5;
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 5px;
+    display: grid;
+    gap: 2px;
+    transition: all 0.15s;
+    overflow: hidden;
+    position: relative;
+    border: 2px solid transparent;
+  }
+  .layout-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+  .layout-card.selected { border-color: #29b6f6; background: #e1f5fe; }
+  .layout-card > div { background: #fff; border-radius: 1px; }
+
+  /* 主画布区 */
+  .workspace {
+    margin-left: 392px;
+    margin-top: 56px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #2a2a2a;
+    overflow: hidden;
+    position: relative;
+  }
   .canvas-wrap {
     flex: 1;
     overflow: auto;
@@ -188,44 +164,37 @@
   }
   .canvas {
     background: #fff;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.3);
     position: relative;
-    /* 画布尺寸由 JS 动态控制 */
+    transform-origin: center center;
   }
+
+  /* 单元格 */
   .canvas-cell {
     background: #f0f0f0;
-    border: 2px dashed #c0c4c8;
+    border: 1px dashed #bdbdbd;
     position: relative;
     cursor: pointer;
     overflow: hidden;
-    transition: all 0.15s;
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: border-color 0.15s;
   }
   .canvas-cell:hover { border-color: #29b6f6; }
   .canvas-cell.has-image { border-style: solid; border-color: transparent; }
-  .canvas-cell.editing {
-    border-color: #29b6f6;
-    box-shadow: inset 0 0 0 2px #29b6f6, 0 0 0 2px rgba(41, 182, 246, 0.3);
-    z-index: 10;
-  }
+  .canvas-cell.selected { border: 2px solid #29b6f6; z-index: 10; }
   .canvas-cell .cell-img {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    width: auto;
-    height: auto;
-    max-width: none;
-    max-height: none;
+    left: 50%; top: 50%;
+    width: auto; height: auto;
+    max-width: none; max-height: none;
     pointer-events: none;
     user-select: none;
     -webkit-user-drag: none;
   }
-  .canvas-cell.editing .cell-img { pointer-events: auto; cursor: grab; }
-  .canvas-cell.editing .cell-img:active { cursor: grabbing; }
 
-  .canvas-cell .upload-hint {
+  .upload-hint {
     color: #999;
     font-size: 12px;
     text-align: center;
@@ -233,37 +202,156 @@
     user-select: none;
     padding: 6px;
   }
-  .canvas-cell .upload-hint .plus {
-    font-size: 28px;
-    display: block;
-    color: #b0b8bf;
-    margin-bottom: 4px;
-  }
-  .canvas-cell .remove-btn {
+  .upload-hint .plus { font-size: 28px; display: block; color: #b0b8bf; margin-bottom: 4px; }
+
+  /* 文字元素 */
+  .text-layer {
     position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 22px;
-    height: 22px;
-    background: rgba(0,0,0,0.6);
-    color: #fff;
+    cursor: move;
+    user-select: none;
+    padding: 4px;
+    min-width: 20px;
+    min-height: 20px;
+    outline: none;
+    z-index: 50;
+  }
+  .text-layer.selected {
+    border: 1px dashed #29b6f6;
+  }
+  .text-layer[contenteditable="true"] {
+    user-select: text;
+    cursor: text;
+  }
+
+  /* 贴纸元素 */
+  .sticker-layer {
+    position: absolute;
+    cursor: move;
+    user-select: none;
+    z-index: 40;
+    font-size: 48px;
+    line-height: 1;
+  }
+  .sticker-layer.selected {
+    border: 1px dashed #29b6f6;
+  }
+
+  /* 选中框和调整手柄 */
+  .selection-box {
+    position: absolute;
+    border: 1px solid #29b6f6;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .resize-handle, .rotate-handle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #29b6f6;
+    border: 1px solid #fff;
     border-radius: 50%;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .resize-handle.nw { top: -5px; left: -5px; cursor: nw-resize; }
+  .resize-handle.ne { top: -5px; right: -5px; cursor: ne-resize; }
+  .resize-handle.sw { bottom: -5px; left: -5px; cursor: sw-resize; }
+  .resize-handle.se { bottom: -5px; right: -5px; cursor: se-resize; }
+  .rotate-handle { top: -25px; left: 50%; transform: translateX(-50%); cursor: grab; }
+
+  /* 右侧面板（选中对象属性） */
+  .prop-panel {
+    position: fixed;
+    top: 56px; right: 0; bottom: 0;
+    width: 260px;
+    background: #fff;
+    border-left: 1px solid #e0e0e0;
     display: none;
+    flex-direction: column;
+    z-index: 997;
+    box-shadow: -2px 0 8px rgba(0,0,0,0.05);
+  }
+  .prop-panel.show { display: flex; }
+  .prop-section { margin-bottom: 20px; }
+  .prop-section-title { font-size: 12px; font-weight: 600; color: #888; margin-bottom: 10px; text-transform: uppercase; }
+  .prop-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .prop-row label { font-size: 12px; color: #555; min-width: 50px; }
+  .prop-row input[type="range"] { flex: 1; }
+  .prop-row input[type="color"] { width: 40px; height: 28px; border: none; cursor: pointer; }
+  .prop-row input[type="number"] { width: 60px; padding: 4px; border: 1px solid #ddd; border-radius: 4px; }
+  .prop-row select { flex: 1; padding: 5px; border: 1px solid #ddd; border-radius: 4px; }
+
+  /* 背景图案选择 */
+  .pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .pattern-item {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .pattern-item:hover { transform: scale(1.05); }
+  .pattern-item.selected { border-color: #29b6f6; }
+
+  /* 贴纸/表情选择 */
+  .emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    font-size: 22px;
+  }
+  .emoji-item {
+    aspect-ratio: 1;
+    display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    font-size: 13px;
-    line-height: 1;
-    z-index: 5;
+    border-radius: 6px;
+    transition: all 0.15s;
   }
-  .canvas-cell:hover .remove-btn { display: flex; }
-  .canvas-cell .remove-btn:hover { background: #f44336; }
-  .canvas-cell.drag-over { border-color: #29b6f6; background-color: #e1f5fe; }
+  .emoji-item:hover { background: #f0f0f0; transform: scale(1.1); }
 
-  /* 拖拽上传浮层 */
+  /* 上传区 */
+  .upload-zone {
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    padding: 24px;
+    text-align: center;
+    color: #888;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 16px;
+  }
+  .upload-zone:hover { border-color: #29b6f6; color: #29b6f6; background: #f5fbff; }
+
+  /* 滤镜按钮 */
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .filter-item {
+    padding: 8px;
+    border: 1px solid #eee;
+    border-radius: 6px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.15s;
+  }
+  .filter-item:hover { border-color: #29b6f6; }
+  .filter-item.selected { background: #e1f5fe; border-color: #29b6f6; }
+
+  /* 隐藏输入 */
+  .hidden-input { display: none; }
+
+  /* 拖拽浮层 */
   #globalDrop {
-    position: fixed;
-    inset: 0;
+    position: fixed; inset: 0;
     background: rgba(41, 182, 246, 0.85);
     color: #fff;
     display: none;
@@ -275,14 +363,9 @@
   }
   #globalDrop.show { display: flex; }
 
-  /* 隐藏的文件输入 */
-  .hidden-input { display: none; }
-
-  /* Toast 提示 */
+  /* Toast */
   .toast {
-    position: fixed;
-    top: 80px;
-    left: 50%;
+    position: fixed; top: 80px; left: 50%;
     transform: translateX(-50%);
     background: rgba(0,0,0,0.8);
     color: #fff;
@@ -295,108 +378,97 @@
     pointer-events: none;
   }
   .toast.show { opacity: 1; }
+
+  /* 导出弹窗 */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 8px;
+    padding: 24px;
+    width: 360px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  }
+  .modal h3 { margin-bottom: 16px; font-size: 16px; }
+  .modal-row { margin-bottom: 16px; }
+  .modal-row label { display: block; font-size: 12px; color: #666; margin-bottom: 6px; }
+  .modal-row select, .modal-row input[type="range"] { width: 100%; padding: 6px; }
+
+  /* 滚动条 */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #bdbdbd; border-radius: 3px; }
 </style>
 </head>
 <body>
 
-<!-- 左侧导航栏 -->
+<!-- 顶部栏 -->
+<header class="topbar">
+  <div class="logo">🎨 FotoJet 风格拼图</div>
+  <div class="actions">
+    <button class="btn btn-secondary" id="btnUpload">📁 上传图片</button>
+    <button class="btn btn-secondary" id="btnClear">🗑 清空</button>
+    <button class="btn btn-primary" id="btnDownload">⬇ 导出图片</button>
+  </div>
+</header>
+
+<!-- 左侧工具栏 -->
 <aside class="sidebar">
-  <div class="nav-item active" data-tab="layout">
+  <div class="tool-item active" data-tool="layout">
     <span class="icon">▦</span>
     <span>版式</span>
   </div>
-  <div class="nav-item" data-tab="image">
+  <div class="tool-item" data-tool="photos">
     <span class="icon">🖼</span>
-    <span>图片</span>
+    <span>照片</span>
   </div>
-  <div class="nav-item" data-tab="library">
-    <span class="icon">🗂</span>
-    <span>资源库</span>
-  </div>
-  <div class="nav-item" data-tab="text">
-    <span class="icon">T</span>
-    <span>文字</span>
-  </div>
-  <div class="nav-item" data-tab="sticker">
-    <span class="icon">♥</span>
-    <span>剪贴画</span>
-  </div>
-  <div class="nav-item" data-tab="bg">
+  <div class="tool-item" data-tool="background">
     <span class="icon">▤</span>
     <span>背景</span>
   </div>
+  <div class="tool-item" data-tool="text">
+    <span class="icon">T</span>
+    <span>文字</span>
+  </div>
+  <div class="tool-item" data-tool="stickers">
+    <span class="icon">♥</span>
+    <span>贴纸</span>
+  </div>
+  <div class="tool-item" data-tool="adjust">
+    <span class="icon">⚙</span>
+    <span>调整</span>
+  </div>
 </aside>
 
-<!-- 中间版式区 -->
-<main class="middle">
-  <div class="middle-header">
-    <select class="category-select" id="categorySelect">
-      <option value="all">所有</option>
-      <option value="2">2 张图片</option>
-      <option value="3">3 张图片</option>
-      <option value="4">4 张图片</option>
-      <option value="5">5 张图片</option>
-      <option value="6">6 张图片</option>
-      <option value="9">9 张图片</option>
-    </select>
+<!-- 左侧面板容器 -->
+<div class="panel" id="leftPanel">
+  <div class="panel-header" id="panelHeader">版式</div>
+  <div class="panel-body" id="panelBody">
+    <!-- 动态内容 -->
   </div>
-  <div class="layout-grid" id="layoutGrid"></div>
+</div>
 
-  <div class="control-bar">
-    <div class="control-row">
-      <label>间距</label>
-      <input type="range" id="gap" min="0" max="50" value="10">
-      <span class="value" id="gapVal">10%</span>
-    </div>
-    <div class="control-row">
-      <label>圆角</label>
-      <input type="range" id="radius" min="0" max="40" value="0">
-      <span class="value" id="radiusVal">0px</span>
-    </div>
-    <div class="control-row">
-      <label>背景色</label>
-      <input type="color" id="bgColor" value="#ffffff">
-    </div>
-    <div class="control-row">
-      <label>宽高比</label>
-      <select id="ratio">
-        <option value="1">正方形 1:1</option>
-        <option value="0.75">竖版 3:4</option>
-        <option value="0.5625">横屏 16:9</option>
-        <option value="0.8">竖屏 4:5</option>
-        <option value="1.333">横版 4:3</option>
-      </select>
-    </div>
-  </div>
-</main>
-
-<!-- 右侧画布区 -->
-<section class="canvas-area">
-  <div class="top-bar">
-    <div class="title">自定义拼图</div>
-    <div class="actions">
-      <button class="btn btn-secondary" id="btnUpload">上传图片</button>
-      <button class="btn btn-secondary" id="btnClear">清空</button>
-      <button class="btn btn-primary" id="btnDownload">下载图片</button>
-    </div>
-  </div>
-
-  <!-- 图片编辑工具栏 -->
-  <div class="image-edit-toolbar" id="editToolbar">
-    <label>缩放</label>
-    <input type="range" id="editScale" min="30" max="300" value="100">
-    <span class="edit-value" id="editScaleVal">100%</span>
-    <button class="btn btn-secondary" id="btnResetTransform">重置</button>
-    <button class="btn btn-primary" id="btnDoneEdit">完成</button>
-    <span class="hint">拖拽图片可调整位置</span>
-  </div>
-
-  <div class="canvas-wrap">
+<!-- 主画布区 -->
+<section class="workspace">
+  <div class="canvas-wrap" id="canvasWrap">
     <div class="canvas" id="canvas"></div>
   </div>
 </section>
 
-<!-- 全局隐藏文件输入 -->
+<!-- 右侧面板（选中对象属性） -->
+<aside class="prop-panel" id="propPanel">
+  <div class="panel-header">属性设置</div>
+  <div class="panel-body" id="propBody"></div>
+</aside>
+
+<!-- 隐藏文件输入 -->
 <input type="file" class="hidden-input" id="fileInput" accept="image/*" multiple>
 
 <!-- 拖拽浮层 -->
@@ -405,89 +477,224 @@
 <!-- Toast -->
 <div class="toast" id="toast"></div>
 
+<!-- 导出弹窗 -->
+<div class="modal-overlay" id="exportModal">
+  <div class="modal">
+    <h3>导出设置</h3>
+    <div class="modal-row">
+      <label>格式</label>
+      <select id="exportFormat">
+        <option value="png">PNG</option>
+        <option value="jpeg">JPG</option>
+      </select>
+    </div>
+    <div class="modal-row">
+      <label>尺寸 <span id="scaleVal">2x</span></label>
+      <input type="range" id="exportScale" min="1" max="4" step="0.5" value="2">
+    </div>
+    <div class="modal-row">
+      <label>JPG 质量 <span id="qualityVal">90%</span></label>
+      <input type="range" id="exportQuality" min="0.5" max="1" step="0.05" value="0.9">
+    </div>
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="btn btn-secondary" id="btnCancelExport">取消</button>
+      <button class="btn btn-primary" id="btnConfirmExport">导出</button>
+    </div>
+  </div>
+</div>
+
 <script>
-/* ================== 数据：版式定义 ================== */
-const LAYOUTS = [
-  // 1 张
-  { name: '1-单图', count: 1, css: { 'gridTemplateColumns': '1fr', 'gridTemplateRows': '1fr', 'gridTemplateAreas': '"a"' }, areas: ['a'] },
-
-  // 2 张
-  { name: '2-左右', count: 2, css: { 'gridTemplateColumns': '1fr 1fr', 'gridTemplateRows': '1fr', 'gridTemplateAreas': '"a b"' }, areas: ['a','b'] },
-  { name: '2-上下', count: 2, css: { 'gridTemplateColumns': '1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a" "b"' }, areas: ['a','b'] },
-  { name: '2-大左', count: 2, css: { 'gridTemplateColumns': '2fr 1fr', 'gridTemplateRows': '1fr', 'gridTemplateAreas': '"a b"' }, areas: ['a','b'] },
-  { name: '2-大右', count: 2, css: { 'gridTemplateColumns': '1fr 2fr', 'gridTemplateRows': '1fr', 'gridTemplateAreas': '"a b"' }, areas: ['a','b'] },
-
-  // 3 张
-  { name: '3-左大', count: 3, css: { 'gridTemplateColumns': '2fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a b" "a c"' }, areas: ['a','b','c'] },
-  { name: '3-右大', count: 3, css: { 'gridTemplateColumns': '1fr 2fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a b" "c b"' }, areas: ['a','b','c'] },
-  { name: '3-上1下2', count: 3, css: { 'gridTemplateColumns': '1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a a" "b c"' }, areas: ['a','b','c'] },
-  { name: '3-竖排', count: 3, css: { 'gridTemplateColumns': '1fr', 'gridTemplateRows': '1fr 1fr 1fr', 'gridTemplateAreas': '"a" "b" "c"' }, areas: ['a','b','c'] },
-  { name: '3-横排', count: 3, css: { 'gridTemplateColumns': '1fr 1fr 1fr', 'gridTemplateRows': '1fr', 'gridTemplateAreas': '"a b c"' }, areas: ['a','b','c'] },
-
-  // 4 张
-  { name: '4-田字', count: 4, css: { 'gridTemplateColumns': '1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a b" "c d"' }, areas: ['a','b','c','d'] },
-  { name: '4-上1下3', count: 4, css: { 'gridTemplateColumns': '1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a a a" "b c d"' }, areas: ['a','b','c','d'] },
-  { name: '4-左1右3', count: 4, css: { 'gridTemplateColumns': '1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a b c" "a d d"' }, areas: ['a','b','c','d'] },
-  { name: '4-中十字', count: 4, css: { 'gridTemplateColumns': '1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr 1fr', 'gridTemplateAreas': '"a a b" "c d b" "c e b"' }, areas: ['a','b','c','d'] },
-  { name: '4-左大', count: 4, css: { 'gridTemplateColumns': '2fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a b c" "a d d"' }, areas: ['a','b','c','d'] },
-  { name: '4-横排', count: 4, css: { 'gridTemplateColumns': '1fr 1fr 1fr 1fr', 'gridTemplateRows': '1fr', 'gridTemplateAreas': '"a b c d"' }, areas: ['a','b','c','d'] },
-
-  // 5 张
-  { name: '5-上1下4', count: 5, css: { 'gridTemplateColumns': '1fr 1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a a a a" "b c d e"' }, areas: ['a','b','c','d','e'] },
-  { name: '5-左1右4', count: 5, css: { 'gridTemplateColumns': '1fr 1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a b c d" "a e e e"' }, areas: ['a','b','c','d','e'] },
-  { name: '5-中心大', count: 5, css: { 'gridTemplateColumns': '1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr 1fr', 'gridTemplateAreas': '"a b c" "d e e" "d f g"' }, areas: ['a','b','c','d','e','f','g'] },
-  { name: '5-横排', count: 5, css: { 'gridTemplateColumns': '1fr 1fr 1fr 1fr 1fr', 'gridTemplateRows': '1fr', 'gridTemplateAreas': '"a b c d e"' }, areas: ['a','b','c','d','e'] },
-
-  // 6 张
-  { name: '6-2x3', count: 6, css: { 'gridTemplateColumns': '1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a b c" "d e f"' }, areas: ['a','b','c','d','e','f'] },
-  { name: '6-3x2', count: 6, css: { 'gridTemplateColumns': '1fr 1fr', 'gridTemplateRows': '1fr 1fr 1fr', 'gridTemplateAreas': '"a b" "c d" "e f"' }, areas: ['a','b','c','d','e','f'] },
-  { name: '6-左大', count: 6, css: { 'gridTemplateColumns': '2fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr 1fr', 'gridTemplateAreas': '"a b c" "a d e" "a f g"' }, areas: ['a','b','c','d','e','f','g'] },
-  { name: '6-上1下5', count: 6, css: { 'gridTemplateColumns': '1fr 1fr 1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a a a a a" "b c d e f"' }, areas: ['a','b','c','d','e','f'] },
-
-  // 9 张
-  { name: '9-3x3', count: 9, css: { 'gridTemplateColumns': '1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr 1fr', 'gridTemplateAreas': '"a b c" "d e f" "g h i"' }, areas: ['a','b','c','d','e','f','g','h','i'] },
-  { name: '9-中心大', count: 9, css: { 'gridTemplateColumns': '1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr 1fr', 'gridTemplateAreas': '"a b c" "d e f" "g h i"' }, areas: ['a','b','c','d','e','f','g','h','i'] },
+/* ================== 版式数据 ================== */
+const LAYOUT_CATEGORIES = [
+  { id: 'grid', name: '照片网格' },
+  { id: 'classic', name: '经典拼图' },
+  { id: 'creative', name: '创意拼图' },
+  { id: 'poster', name: '海报' },
+  { id: 'card', name: '贺卡' }
 ];
 
-/* ================== 状态 ================== */
-let currentLayoutIndex = 13; // 默认 4-田字
-let cellImages = {}; // { areaName: dataURL }
-let cellTransforms = {}; // { areaName: { scale, dx, dy } }
+function makeGrid(name, cols, rows, count, category) {
+  const areas = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      areas.push(String.fromCharCode(97 + r * cols + c));
+    }
+  }
+  const tc = Array(cols).fill('1fr').join(' ');
+  const tr = Array(rows).fill('1fr').join(' ');
+  const lines = [];
+  for (let r = 0; r < rows; r++) {
+    lines.push('"' + areas.slice(r * cols, (r + 1) * cols).join(' ') + '"');
+  }
+  return {
+    name, count, category,
+    css: { gridTemplateColumns: tc, gridTemplateRows: tr, gridTemplateAreas: lines.join(' ') },
+    areas: areas.slice(0, count)
+  };
+}
+
+const LAYOUTS = [
+  // 照片网格
+  makeGrid('1-单图', 1, 1, 1, 'grid'),
+  makeGrid('2-左右', 2, 1, 2, 'grid'),
+  makeGrid('2-上下', 1, 2, 2, 'grid'),
+  makeGrid('3-横排', 3, 1, 3, 'grid'),
+  makeGrid('3-竖排', 1, 3, 3, 'grid'),
+  makeGrid('3-上1下2', 2, 2, 3, 'grid'),
+  makeGrid('3-左大', 2, 2, 3, 'grid'),
+  makeGrid('4-田字', 2, 2, 4, 'grid'),
+  makeGrid('4-横排', 4, 1, 4, 'grid'),
+  makeGrid('4-竖排', 1, 4, 4, 'grid'),
+  makeGrid('4-上1下3', 3, 2, 4, 'grid'),
+  makeGrid('4-左1右3', 1, 3, 4, 'grid'),
+  makeGrid('5-上1下4', 4, 2, 5, 'grid'),
+  makeGrid('5-左1右4', 1, 4, 5, 'grid'),
+  makeGrid('6-2x3', 3, 2, 6, 'grid'),
+  makeGrid('6-3x2', 2, 3, 6, 'grid'),
+  makeGrid('9-3x3', 3, 3, 9, 'grid'),
+  makeGrid('12-3x4', 3, 4, 12, 'grid'),
+  makeGrid('16-4x4', 4, 4, 16, 'grid'),
+
+  // 经典拼图
+  { name: 'C-双格左大', count: 2, category: 'classic',
+    css: { gridTemplateColumns: '2fr 1fr', gridTemplateRows: '1fr', gridTemplateAreas: '"a b"' }, areas: ['a','b'] },
+  { name: 'C-双格右大', count: 2, category: 'classic',
+    css: { gridTemplateColumns: '1fr 2fr', gridTemplateRows: '1fr', gridTemplateAreas: '"a b"' }, areas: ['a','b'] },
+  { name: 'C-三格左大', count: 3, category: 'classic',
+    css: { gridTemplateColumns: '2fr 1fr', gridTemplateRows: '1fr 1fr', gridTemplateAreas: '"a b" "a c"' }, areas: ['a','b','c'] },
+  { name: 'C-三格右大', count: 3, category: 'classic',
+    css: { gridTemplateColumns: '1fr 2fr', gridTemplateRows: '1fr 1fr', gridTemplateAreas: '"a b" "c b"' }, areas: ['a','b','c'] },
+  { name: 'C-四格左大', count: 4, category: 'classic',
+    css: { gridTemplateColumns: '2fr 1fr 1fr', gridTemplateRows: '1fr 1fr', gridTemplateAreas: '"a b c" "a d d"' }, areas: ['a','b','c','d'] },
+  { name: 'C-四格右大', count: 4, category: 'classic',
+    css: { gridTemplateColumns: '1fr 1fr 2fr', gridTemplateRows: '1fr 1fr', gridTemplateAreas: '"a b c" "d d c"' }, areas: ['a','b','c','d'] },
+  { name: 'C-五格中心', count: 5, category: 'classic',
+    css: { gridTemplateColumns: '1fr 1fr 1fr', gridTemplateRows: '1fr 1fr 1fr', gridTemplateAreas: '"a b c" "d e e" "d f g"' }, areas: ['a','b','c','d','e'] },
+  { name: 'C-六格左大', count: 6, category: 'classic',
+    css: { gridTemplateColumns: '2fr 1fr 1fr', gridTemplateRows: '1fr 1fr 1fr', gridTemplateAreas: '"a b c" "a d e" "a f g"' }, areas: ['a','b','c','d','e','f'] },
+
+  // 创意拼图
+  { name: 'CR-心形', count: 5, category: 'creative',
+    css: { gridTemplateColumns: '1fr 1fr 1fr', gridTemplateRows: '1fr 1fr', gridTemplateAreas: '"a b a" "c d e"' }, areas: ['a','b','c','d','e'] },
+  { name: 'CR-对角', count: 4, category: 'creative',
+    css: { gridTemplateColumns: '1fr 1fr 1fr', gridTemplateRows: '1fr 1fr 1fr', gridTemplateAreas: '"a a b" "c d b" "c e e"' }, areas: ['a','b','c','d','e'] },
+  { name: 'CR-聚焦', count: 5, category: 'creative',
+    css: { gridTemplateColumns: '1fr 1fr 1fr 1fr', gridTemplateRows: '1fr 1fr', gridTemplateAreas: '"a a b b" "c d d e"' }, areas: ['a','b','c','d','e'] },
+  { name: 'CR-六边形感', count: 6, category: 'creative',
+    css: { gridTemplateColumns: '1fr 1fr 1fr', gridTemplateRows: '1fr 1fr 1fr', gridTemplateAreas: '"a b c" "d b e" "d f e"' }, areas: ['a','b','c','d','e','f'] },
+
+  // 海报
+  { name: 'P-单图标题', count: 1, category: 'poster',
+    css: { gridTemplateColumns: '1fr', gridTemplateRows: '1fr', gridTemplateAreas: '"a"' }, areas: ['a'] },
+  { name: 'P-图文左右', count: 1, category: 'poster',
+    css: { gridTemplateColumns: '1fr 1fr', gridTemplateRows: '1fr', gridTemplateAreas: '"a a"' }, areas: ['a'] },
+  { name: 'P-三图故事', count: 3, category: 'poster',
+    css: { gridTemplateColumns: '1fr 1fr 1fr', gridTemplateRows: '1fr', gridTemplateAreas: '"a b c"' }, areas: ['a','b','c'] },
+
+  // 贺卡
+  { name: 'H-单图祝福', count: 1, category: 'card',
+    css: { gridTemplateColumns: '1fr', gridTemplateRows: '1fr', gridTemplateAreas: '"a"' }, areas: ['a'] },
+  { name: 'H-双图对比', count: 2, category: 'card',
+    css: { gridTemplateColumns: '1fr 1fr', gridTemplateRows: '1fr', gridTemplateAreas: '"a b"' }, areas: ['a','b'] },
+];
+
+/* ================== 全局状态 ================== */
+let currentLayoutIndex = 0;
+let currentCategory = 'grid';
+let currentTool = 'layout';
+let selectedId = null; // 当前选中的对象ID（cell/text/sticker）
+let selectedType = null; // 'cell' | 'text' | 'sticker'
+
 const state = {
   gap: 10,
   radius: 0,
-  bgColor: '#ffffff',
   ratio: 1,
-  canvasW: 720
+  canvasW: 720,
+  bgType: 'color', // color | gradient | pattern
+  bgColor: '#ffffff',
+  bgGradient: ['#667eea', '#764ba2'],
+  bgGradientType: 'linear',
+  bgPattern: 'dots',
+  borderWidth: 0,
+  borderColor: '#ffffff',
+  borderStyle: 'solid',
+  cellShadow: false,
 };
 
-/* ================== 图片编辑状态 ================== */
-let editingArea = null;
-let isDragging = false;
-let dragStart = { x: 0, y: 0, dx: 0, dy: 0 };
-let hasDragged = false;
+let cellImages = {}; // { area: dataURL }
+let cellTransforms = {}; // { area: { scale, dx, dy, rotate, flipH, flipV, filters: {} } }
+let textLayers = []; // { id, text, x, y, rotate, fontSize, fontFamily, color, bold, italic, align }
+let stickerLayers = []; // { id, content, x, y, rotate, size, type: 'emoji'|'shape' }
 
-/* ================== 初始化版式网格 ================== */
-function renderLayouts() {
-  const grid = document.getElementById('layoutGrid');
-  const filter = document.getElementById('categorySelect').value;
-  grid.innerHTML = '';
+/* ================== 交互状态 ================== */
+let isDragging = false;
+let dragStart = { x: 0, y: 0, obj: null, ox: 0, oy: 0 };
+let isResizing = false;
+let resizeStart = { x: 0, y: 0, obj: null, ow: 0, oh: 0 };
+let isRotating = false;
+let rotateStart = { x: 0, y: 0, obj: null, oangle: 0, cx: 0, cy: 0 };
+
+/* ================== 初始化 ================== */
+function init() {
+  renderToolPanel();
+  renderCanvas();
+  bindEvents();
+}
+
+/* ================== 工具栏切换 ================== */
+document.querySelectorAll('.tool-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.tool-item').forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+    currentTool = item.dataset.tool;
+    renderToolPanel();
+  });
+});
+
+function renderToolPanel() {
+  const header = document.getElementById('panelHeader');
+  const body = document.getElementById('panelBody');
+  header.textContent = getToolName(currentTool);
+  body.innerHTML = '';
+
+  switch (currentTool) {
+    case 'layout': renderLayoutPanel(body); break;
+    case 'photos': renderPhotosPanel(body); break;
+    case 'background': renderBackgroundPanel(body); break;
+    case 'text': renderTextPanel(body); break;
+    case 'stickers': renderStickersPanel(body); break;
+    case 'adjust': renderAdjustPanel(body); break;
+  }
+}
+
+function getToolName(tool) {
+  const names = { layout: '版式', photos: '照片', background: '背景', text: '文字', stickers: '贴纸', adjust: '调整' };
+  return names[tool] || tool;
+}
+
+/* ================== 版式面板 ================== */
+function renderLayoutPanel(body) {
+  const tabs = document.createElement('div');
+  tabs.className = 'category-tabs';
+  LAYOUT_CATEGORIES.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'category-tab' + (cat.id === currentCategory ? ' active' : '');
+    btn.textContent = cat.name;
+    btn.onclick = () => { currentCategory = cat.id; renderLayoutPanel(body); };
+    tabs.appendChild(btn);
+  });
+  body.appendChild(tabs);
+
+  const grid = document.createElement('div');
+  grid.className = 'layout-grid';
 
   LAYOUTS.forEach((layout, idx) => {
-    if (filter !== 'all' && Number(filter) !== layout.count) return;
-
+    if (layout.category !== currentCategory) return;
     const card = document.createElement('div');
     card.className = 'layout-card' + (idx === currentLayoutIndex ? ' selected' : '');
-    card.title = layout.name;
 
     const wrapper = document.createElement('div');
-    wrapper.style.display = 'grid';
-    wrapper.style.width = '100%';
-    wrapper.style.height = '100%';
-    wrapper.style.gridTemplateColumns = layout.css.gridTemplateColumns;
-    wrapper.style.gridTemplateRows = layout.css.gridTemplateRows;
-    wrapper.style.gridTemplateAreas = layout.css.gridTemplateAreas;
-    wrapper.style.gap = '2px';
+    wrapper.style.cssText = `display:grid;width:100%;height:100%;gridTemplateColumns:${layout.css.gridTemplateColumns};gridTemplateRows:${layout.css.gridTemplateRows};gridTemplateAreas:${layout.css.gridTemplateAreas};gap:2px;`;
 
     const used = new Set();
     layout.areas.forEach(area => {
@@ -495,34 +702,394 @@ function renderLayouts() {
       used.add(area);
       const cell = document.createElement('div');
       cell.style.gridArea = area;
-      cell.style.background = 'rgba(255,255,255,0.5)';
       wrapper.appendChild(cell);
     });
-
     card.appendChild(wrapper);
 
-    if (idx % 7 === 3) {
-      const badge = document.createElement('div');
-      badge.className = 'vip-badge';
-      badge.textContent = '👑';
-      card.appendChild(badge);
-    }
-
+    card.title = layout.name;
     card.addEventListener('click', () => {
       currentLayoutIndex = idx;
+      // 保留图片但清空位置调整（因为版式变了）
+      cellTransforms = {};
+      Object.keys(cellImages).forEach(a => cellTransforms[a] = { scale: 1, dx: 0, dy: 0, rotate: 0, flipH: false, flipV: false, filters: {} });
+      selectedId = null;
+      selectedType = null;
+      updatePropPanel();
+      renderToolPanel();
+      renderCanvas();
+      toast('已切换版式');
+    });
+    grid.appendChild(card);
+  });
+  body.appendChild(grid);
+}
+
+/* ================== 照片面板 ================== */
+function renderPhotosPanel(body) {
+  const zone = document.createElement('div');
+  zone.className = 'upload-zone';
+  zone.innerHTML = '<div style="font-size:28px;margin-bottom:8px;">📁</div><div>点击或拖拽上传图片</div>';
+  zone.onclick = () => document.getElementById('fileInput').click();
+  body.appendChild(zone);
+
+  const info = document.createElement('div');
+  info.style.cssText = 'font-size:12px;color:#888;margin-bottom:16px;text-align:center;';
+  info.textContent = '支持批量上传，自动填入空白板块';
+  body.appendChild(info);
+
+  const layout = LAYOUTS[currentLayoutIndex];
+  const uniqueAreas = [...new Set(layout.areas)];
+  const hasImages = Object.keys(cellImages).length;
+
+  if (hasImages > 0) {
+    const clearBtn = document.createElement('button');
+    clearBtn.className = 'btn btn-secondary';
+    clearBtn.style.cssText = 'width:100%;margin-bottom:12px;';
+    clearBtn.textContent = '清除所有照片';
+    clearBtn.onclick = () => {
       cellImages = {};
       cellTransforms = {};
-      exitEditMode();
-      renderLayouts();
       renderCanvas();
-      toast('已切换版式，请上传图片');
-    });
+      updatePropPanel();
+    };
+    body.appendChild(clearBtn);
+  }
+}
 
-    grid.appendChild(card);
+/* ================== 背景面板 ================== */
+function renderBackgroundPanel(body) {
+  // 背景类型
+  const typeRow = document.createElement('div');
+  typeRow.className = 'category-tabs';
+  [
+    { id: 'color', name: '纯色' },
+    { id: 'gradient', name: '渐变' },
+    { id: 'pattern', name: '图案' }
+  ].forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'category-tab' + (state.bgType === t.id ? ' active' : '');
+    btn.textContent = t.name;
+    btn.onclick = () => { state.bgType = t.id; renderBackgroundPanel(body); renderCanvas(); };
+    typeRow.appendChild(btn);
+  });
+  body.appendChild(typeRow);
+
+  if (state.bgType === 'color') {
+    const row = createColorRow('颜色', state.bgColor, v => { state.bgColor = v; renderCanvas(); });
+    body.appendChild(row);
+  } else if (state.bgType === 'gradient') {
+    body.appendChild(createColorRow('颜色1', state.bgGradient[0], v => { state.bgGradient[0] = v; renderCanvas(); }));
+    body.appendChild(createColorRow('颜色2', state.bgGradient[1], v => { state.bgGradient[1] = v; renderCanvas(); }));
+    const typeSelect = document.createElement('div');
+    typeSelect.className = 'prop-row';
+    typeSelect.innerHTML = '<label>类型</label>';
+    const sel = document.createElement('select');
+    sel.innerHTML = '<option value="linear">线性</option><option value="radial">径向</option>';
+    sel.value = state.bgGradientType;
+    sel.onchange = (e) => { state.bgGradientType = e.target.value; renderCanvas(); };
+    typeSelect.appendChild(sel);
+    body.appendChild(typeSelect);
+  } else if (state.bgType === 'pattern') {
+    const patterns = [
+      { id: 'dots', style: 'radial-gradient(circle, #ccc 1px, transparent 1px) 0 0 / 10px 10px' },
+      { id: 'stripes', style: 'repeating-linear-gradient(45deg, #eee, #eee 5px, #fff 5px, #fff 10px)' },
+      { id: 'grid', style: 'linear-gradient(#ddd 1px, transparent 1px) 0 0 / 20px 20px, linear-gradient(90deg, #ddd 1px, transparent 1px) 0 0 / 20px 20px' },
+      { id: 'cross', style: 'repeating-linear-gradient(0deg, transparent, transparent 10px, #eee 10px, #eee 12px), repeating-linear-gradient(90deg, transparent, transparent 10px, #eee 10px, #eee 12px)' },
+      { id: 'polka', style: 'radial-gradient(circle, #29b6f6 2px, transparent 2px) 0 0 / 16px 16px' },
+      { id: 'checker', style: 'conic-gradient(#f0f0f0 90deg, #fff 90deg 180deg, #f0f0f0 180deg 270deg, #fff 270deg) 0 0 / 20px 20px' }
+    ];
+    const grid = document.createElement('div');
+    grid.className = 'pattern-grid';
+    patterns.forEach(p => {
+      const item = document.createElement('div');
+      item.className = 'pattern-item' + (state.bgPattern === p.id ? ' selected' : '');
+      item.style.background = p.style;
+      item.onclick = () => { state.bgPattern = p.id; renderBackgroundPanel(body); renderCanvas(); };
+      grid.appendChild(item);
+    });
+    body.appendChild(grid);
+  }
+
+  // 全局边框
+  body.appendChild(createSectionTitle('边框'));
+  body.appendChild(createRangeRow('宽度', state.borderWidth, 0, 20, v => { state.borderWidth = v; renderCanvas(); }));
+  body.appendChild(createColorRow('颜色', state.borderColor, v => { state.borderColor = v; renderCanvas(); }));
+  const styleRow = document.createElement('div');
+  styleRow.className = 'prop-row';
+  styleRow.innerHTML = '<label>样式</label>';
+  const styleSel = document.createElement('select');
+  styleSel.innerHTML = '<option value="solid">实线</option><option value="dashed">虚线</option><option value="dotted">点线</option>';
+  styleSel.value = state.borderStyle;
+  styleSel.onchange = (e) => { state.borderStyle = e.target.value; renderCanvas(); };
+  styleRow.appendChild(styleSel);
+  body.appendChild(styleRow);
+}
+
+/* ================== 文字面板 ================== */
+function renderTextPanel(body) {
+  const addBtn = document.createElement('button');
+  addBtn.className = 'btn btn-primary';
+  addBtn.style.cssText = 'width:100%;margin-bottom:16px;';
+  addBtn.textContent = '+ 添加文字';
+  addBtn.onclick = addTextLayer;
+  body.appendChild(addBtn);
+
+  if (textLayers.length === 0) {
+    body.appendChild(createInfo('暂无文字，点击上方按钮添加'));
+    return;
+  }
+
+  textLayers.forEach(layer => {
+    const row = document.createElement('div');
+    row.className = 'prop-row';
+    row.style.cssText = 'padding:8px;border:1px solid #eee;border-radius:6px;margin-bottom:8px;cursor:pointer;' + (selectedId === layer.id && selectedType === 'text' ? 'border-color:#29b6f6;background:#f5fbff;' : '');
+    row.innerHTML = `<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${layer.text}</span>`;
+    row.onclick = () => selectObject(layer.id, 'text');
+
+    const del = document.createElement('button');
+    del.className = 'btn btn-danger btn-icon';
+    del.textContent = '×';
+    del.onclick = (e) => { e.stopPropagation(); deleteTextLayer(layer.id); };
+    row.appendChild(del);
+    body.appendChild(row);
   });
 }
 
-/* ================== 渲染画布 ================== */
+/* ================== 贴纸面板 ================== */
+function renderStickersPanel(body) {
+  const emojis = ['❤','⭐','🔥','✨','🌸','🎉','🎁','🌟','💡','🎵','🌈','☀','🌙','⚡','💎','🍀','🦋','🌹','🍎','🍊','🍋','🍇','🍓','🍉','🐱','🐶','🐰','🦊','🐻','🐼','🎄','🎃','🎅','🤶','👑','🎀','🎈','🎊','🏆','🏅','⚽','🏀','⚾','🎾','🎸','🎹','🎨','✈','🚀','🚗','⛵','🗻','🏠','🏰','🗽','🌍','🌎','🌏'];
+  const grid = document.createElement('div');
+  grid.className = 'emoji-grid';
+  emojis.forEach(e => {
+    const item = document.createElement('div');
+    item.className = 'emoji-item';
+    item.textContent = e;
+    item.onclick = () => addStickerLayer(e, 'emoji');
+    grid.appendChild(item);
+  });
+  body.appendChild(grid);
+
+  body.appendChild(createSectionTitle('形状'));
+  const shapes = ['■','●','★','♥','▲','◆'];
+  const shapeGrid = document.createElement('div');
+  shapeGrid.className = 'emoji-grid';
+  shapes.forEach(s => {
+    const item = document.createElement('div');
+    item.className = 'emoji-item';
+    item.textContent = s;
+    item.onclick = () => addStickerLayer(s, 'shape');
+    shapeGrid.appendChild(item);
+  });
+  body.appendChild(shapeGrid);
+}
+
+/* ================== 调整面板 ================== */
+function renderAdjustPanel(body) {
+  if (!selectedId || selectedType !== 'cell' || !cellImages[selectedId]) {
+    body.appendChild(createInfo('请先点击选择一个有图片的板块'));
+    return;
+  }
+
+  const t = getTransform(selectedId);
+  const f = t.filters || {};
+
+  body.appendChild(createSectionTitle('图片调整'));
+  body.appendChild(createRangeRow('亮度', f.brightness || 100, 0, 200, v => setFilter(selectedId, 'brightness', v)));
+  body.appendChild(createRangeRow('对比度', f.contrast || 100, 0, 200, v => setFilter(selectedId, 'contrast', v)));
+  body.appendChild(createRangeRow('饱和度', f.saturate || 100, 0, 200, v => setFilter(selectedId, 'saturate', v)));
+  body.appendChild(createRangeRow('模糊', f.blur || 0, 0, 20, v => setFilter(selectedId, 'blur', v)));
+
+  body.appendChild(createSectionTitle('快速滤镜'));
+  const filters = [
+    { name: '原图', filters: {} },
+    { name: '黑白', filters: { grayscale: 100, saturate: 0 } },
+    { name: '复古', filters: { sepia: 60, contrast: 90, brightness: 110 } },
+    { name: '鲜艳', filters: { saturate: 150, contrast: 120 } },
+    { name: '暖色', filters: { sepia: 30, brightness: 110, saturate: 120 } },
+    { name: '冷色', filters: { hueRotate: 180, saturate: 80, brightness: 110 } }
+  ];
+  const grid = document.createElement('div');
+  grid.className = 'filter-grid';
+  filters.forEach(flt => {
+    const item = document.createElement('div');
+    item.className = 'filter-item';
+    item.textContent = flt.name;
+    item.onclick = () => {
+      t.filters = { ...flt.filters };
+      setTransform(selectedId, t);
+      renderCanvas();
+      renderAdjustPanel(body);
+    };
+    grid.appendChild(item);
+  });
+  body.appendChild(grid);
+}
+
+/* ================== 属性面板 ================== */
+function updatePropPanel() {
+  const panel = document.getElementById('propPanel');
+  const body = document.getElementById('propBody');
+  body.innerHTML = '';
+
+  if (!selectedId) {
+    panel.classList.remove('show');
+    return;
+  }
+  panel.classList.add('show');
+
+  if (selectedType === 'cell' && cellImages[selectedId]) {
+    renderCellProps(body, selectedId);
+  } else if (selectedType === 'text') {
+    renderTextProps(body, selectedId);
+  } else if (selectedType === 'sticker') {
+    renderStickerProps(body, selectedId);
+  }
+}
+
+function renderCellProps(body, area) {
+  const t = getTransform(area);
+
+  body.appendChild(createSectionTitle('图片变换'));
+  body.appendChild(createRangeRow('缩放', Math.round(t.scale * 100), 30, 300, v => { t.scale = v / 100; clampAndRender(area); }, '%'));
+  body.appendChild(createRangeRow('旋转', t.rotate || 0, -180, 180, v => { t.rotate = v; renderCanvas(); }, '°'));
+
+  const flipRow = document.createElement('div');
+  flipRow.className = 'prop-row';
+  const flipH = document.createElement('button');
+  flipH.className = 'btn btn-secondary';
+  flipH.textContent = '↔ 水平翻转';
+  flipH.onclick = () => { t.flipH = !t.flipH; renderCanvas(); };
+  const flipV = document.createElement('button');
+  flipV.className = 'btn btn-secondary';
+  flipV.textContent = '↕ 垂直翻转';
+  flipV.onclick = () => { t.flipV = !t.flipV; renderCanvas(); };
+  flipRow.appendChild(flipH);
+  flipRow.appendChild(flipV);
+  body.appendChild(flipRow);
+
+  body.appendChild(createSectionTitle('操作'));
+  const replaceBtn = document.createElement('button');
+  replaceBtn.className = 'btn btn-secondary';
+  replaceBtn.style.cssText = 'width:100%;margin-bottom:8px;';
+  replaceBtn.textContent = '🔄 替换图片';
+  replaceBtn.onclick = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = (e) => {
+      if (e.target.files[0]) readImageToCell(e.target.files[0], area);
+    };
+    input.click();
+  };
+  body.appendChild(replaceBtn);
+
+  const resetBtn = document.createElement('button');
+  resetBtn.className = 'btn btn-secondary';
+  resetBtn.style.cssText = 'width:100%;margin-bottom:8px;';
+  resetBtn.textContent = '↺ 重置变换';
+  resetBtn.onclick = () => {
+    cellTransforms[area] = { scale: 1, dx: 0, dy: 0, rotate: 0, flipH: false, flipV: false, filters: {} };
+    renderCanvas();
+    updatePropPanel();
+  };
+  body.appendChild(resetBtn);
+
+  const delBtn = document.createElement('button');
+  delBtn.className = 'btn btn-danger';
+  delBtn.style.cssText = 'width:100%;';
+  delBtn.textContent = '🗑 删除图片';
+  delBtn.onclick = () => {
+    delete cellImages[area];
+    delete cellTransforms[area];
+    selectedId = null;
+    renderCanvas();
+    updatePropPanel();
+  };
+  body.appendChild(delBtn);
+}
+
+function renderTextProps(body, id) {
+  const layer = textLayers.find(l => l.id === id);
+  if (!layer) return;
+
+  body.appendChild(createSectionTitle('文字内容'));
+  const ta = document.createElement('textarea');
+  ta.style.cssText = 'width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;resize:vertical;min-height:60px;';
+  ta.value = layer.text;
+  ta.oninput = (e) => { layer.text = e.target.value; renderCanvas(); };
+  body.appendChild(ta);
+
+  body.appendChild(createSectionTitle('样式'));
+  const fontRow = document.createElement('div');
+  fontRow.className = 'prop-row';
+  fontRow.innerHTML = '<label>字体</label>';
+  const fontSel = document.createElement('select');
+  const fonts = ['Microsoft YaHei', 'SimHei', 'SimSun', 'PingFang SC', 'Arial', 'Georgia', 'Impact'];
+  fonts.forEach(f => { const opt = document.createElement('option'); opt.value = f; opt.textContent = f; opt.style.fontFamily = f; fontSel.appendChild(opt); });
+  fontSel.value = layer.fontFamily;
+  fontSel.onchange = (e) => { layer.fontFamily = e.target.value; renderCanvas(); };
+  fontRow.appendChild(fontSel);
+  body.appendChild(fontRow);
+
+  body.appendChild(createRangeRow('大小', layer.fontSize, 12, 120, v => { layer.fontSize = v; renderCanvas(); }, 'px'));
+  body.appendChild(createColorRow('颜色', layer.color, v => { layer.color = v; renderCanvas(); }));
+
+  const styleRow = document.createElement('div');
+  styleRow.className = 'prop-row';
+  const bold = document.createElement('button');
+  bold.className = 'btn btn-secondary' + (layer.bold ? ' active' : '');
+  bold.textContent = 'B';
+  bold.style.fontWeight = 'bold';
+  bold.onclick = () => { layer.bold = !layer.bold; renderCanvas(); renderTextProps(body, id); };
+  const italic = document.createElement('button');
+  italic.className = 'btn btn-secondary' + (layer.italic ? ' active' : '');
+  italic.textContent = 'I';
+  italic.style.fontStyle = 'italic';
+  italic.onclick = () => { layer.italic = !layer.italic; renderCanvas(); renderTextProps(body, id); };
+  styleRow.appendChild(bold);
+  styleRow.appendChild(italic);
+  body.appendChild(styleRow);
+
+  const alignRow = document.createElement('div');
+  alignRow.className = 'prop-row';
+  ['left','center','right'].forEach(a => {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-secondary' + (layer.align === a ? ' active' : '');
+    btn.textContent = a === 'left' ? '左' : a === 'center' ? '中' : '右';
+    btn.onclick = () => { layer.align = a; renderCanvas(); renderTextProps(body, id); };
+    alignRow.appendChild(btn);
+  });
+  body.appendChild(alignRow);
+
+  body.appendChild(createSectionTitle('旋转'));
+  body.appendChild(createRangeRow('角度', layer.rotate || 0, -180, 180, v => { layer.rotate = v; renderCanvas(); }, '°'));
+
+  body.appendChild(createSectionTitle('操作'));
+  const delBtn = document.createElement('button');
+  delBtn.className = 'btn btn-danger';
+  delBtn.style.cssText = 'width:100%;';
+  delBtn.textContent = '🗑 删除文字';
+  delBtn.onclick = () => { deleteTextLayer(id); };
+  body.appendChild(delBtn);
+}
+
+function renderStickerProps(body, id) {
+  const layer = stickerLayers.find(l => l.id === id);
+  if (!layer) return;
+
+  body.appendChild(createSectionTitle('贴纸'));
+  body.appendChild(createRangeRow('大小', layer.size, 16, 200, v => { layer.size = v; renderCanvas(); }, 'px'));
+  body.appendChild(createRangeRow('旋转', layer.rotate || 0, -180, 180, v => { layer.rotate = v; renderCanvas(); }, '°'));
+
+  const delBtn = document.createElement('button');
+  delBtn.className = 'btn btn-danger';
+  delBtn.style.cssText = 'width:100%;margin-top:12px;';
+  delBtn.textContent = '🗑 删除贴纸';
+  delBtn.onclick = () => { deleteStickerLayer(id); };
+  body.appendChild(delBtn);
+}
+
+/* ================== 画布渲染 ================== */
 function renderCanvas() {
   const canvas = document.getElementById('canvas');
   const layout = LAYOUTS[currentLayoutIndex];
@@ -531,16 +1098,29 @@ function renderCanvas() {
   const h = w / state.ratio;
   canvas.style.width = w + 'px';
   canvas.style.height = h + 'px';
-  canvas.style.background = state.bgColor;
+
+  // 背景
+  if (state.bgType === 'color') {
+    canvas.style.background = state.bgColor;
+  } else if (state.bgType === 'gradient') {
+    if (state.bgGradientType === 'linear') {
+      canvas.style.background = `linear-gradient(135deg, ${state.bgGradient[0]}, ${state.bgGradient[1]})`;
+    } else {
+      canvas.style.background = `radial-gradient(circle, ${state.bgGradient[0]}, ${state.bgGradient[1]})`;
+    }
+  } else if (state.bgType === 'pattern') {
+    canvas.style.background = getPatternStyle(state.bgPattern) + ',' + state.bgColor;
+  }
+
   canvas.style.padding = (state.gap / 100 * 60) + 'px';
   canvas.style.borderRadius = '4px';
-
   canvas.style.display = 'grid';
   canvas.style.gridTemplateColumns = layout.css.gridTemplateColumns;
   canvas.style.gridTemplateRows = layout.css.gridTemplateRows;
   canvas.style.gridTemplateAreas = layout.css.gridTemplateAreas;
   canvas.style.gap = (state.gap / 100 * 30) + 'px';
   canvas.style.boxSizing = 'border-box';
+  canvas.style.border = state.borderWidth > 0 ? `${state.borderWidth}px ${state.borderStyle} ${state.borderColor}` : 'none';
 
   canvas.innerHTML = '';
 
@@ -551,32 +1131,24 @@ function renderCanvas() {
 
     const cell = document.createElement('div');
     cell.className = 'canvas-cell';
+    if (cellImages[area]) cell.classList.add('has-image');
+    if (selectedId === area && selectedType === 'cell') cell.classList.add('selected');
     cell.style.gridArea = area;
     cell.style.borderRadius = state.radius + 'px';
+    cell.style.boxShadow = state.cellShadow ? '0 4px 12px rgba(0,0,0,0.15)' : 'none';
     cell.dataset.area = area;
 
     if (cellImages[area]) {
-      cell.classList.add('has-image');
-      if (editingArea === area) cell.classList.add('editing');
-
       const img = document.createElement('img');
       img.className = 'cell-img';
       img.src = cellImages[area];
       img.draggable = false;
-
       if (img.complete && img.naturalWidth) {
         applyImageTransform(img, area, cell);
       } else {
         img.onload = () => applyImageTransform(img, area, cell);
       }
       cell.appendChild(img);
-
-      const rm = document.createElement('div');
-      rm.className = 'remove-btn';
-      rm.textContent = '×';
-      rm.title = '移除该图片';
-      rm.onclick = (e) => { e.stopPropagation(); delete cellImages[area]; delete cellTransforms[area]; if (editingArea === area) exitEditMode(); renderCanvas(); };
-      cell.appendChild(rm);
     } else {
       const hint = document.createElement('div');
       hint.className = 'upload-hint';
@@ -584,7 +1156,7 @@ function renderCanvas() {
       cell.appendChild(hint);
     }
 
-    cell.addEventListener('click', (e) => handleCellClick(e, area));
+    cell.addEventListener('click', (e) => { e.stopPropagation(); selectObject(area, 'cell'); });
     cell.addEventListener('mousedown', (e) => handleCellMouseDown(e, area));
     cell.addEventListener('dragover', (e) => { e.preventDefault(); cell.classList.add('drag-over'); });
     cell.addEventListener('dragleave', () => cell.classList.remove('drag-over'));
@@ -592,224 +1164,362 @@ function renderCanvas() {
       e.preventDefault();
       cell.classList.remove('drag-over');
       const file = e.dataTransfer.files[0];
-      if (file && file.type.startsWith('image/')) {
-        readImageToCell(file, area);
-      }
+      if (file && file.type.startsWith('image/')) readImageToCell(file, area);
     });
 
     canvas.appendChild(cell);
   });
+
+  // 渲染文字层
+  textLayers.forEach(layer => {
+    const el = document.createElement('div');
+    el.className = 'text-layer';
+    el.textContent = layer.text;
+    el.style.left = layer.x + '%';
+    el.style.top = layer.y + '%';
+    el.style.transform = `translate(-50%, -50%) rotate(${layer.rotate || 0}deg)`;
+    el.style.fontSize = layer.fontSize + 'px';
+    el.style.fontFamily = layer.fontFamily;
+    el.style.color = layer.color;
+    el.style.fontWeight = layer.bold ? 'bold' : 'normal';
+    el.style.fontStyle = layer.italic ? 'italic' : 'normal';
+    el.style.textAlign = layer.align;
+    if (selectedId === layer.id && selectedType === 'text') {
+      el.classList.add('selected');
+      el.contentEditable = true;
+      el.oninput = (e) => { layer.text = e.target.textContent; };
+    }
+    el.addEventListener('mousedown', (e) => handleLayerMouseDown(e, layer, 'text'));
+    canvas.appendChild(el);
+  });
+
+  // 渲染贴纸层
+  stickerLayers.forEach(layer => {
+    const el = document.createElement('div');
+    el.className = 'sticker-layer';
+    el.textContent = layer.content;
+    el.style.left = layer.x + '%';
+    el.style.top = layer.y + '%';
+    el.style.transform = `translate(-50%, -50%) rotate(${layer.rotate || 0}deg)`;
+    el.style.fontSize = layer.size + 'px';
+    if (selectedId === layer.id && selectedType === 'sticker') el.classList.add('selected');
+    el.addEventListener('mousedown', (e) => handleLayerMouseDown(e, layer, 'sticker'));
+    canvas.appendChild(el);
+  });
+
+  // 选中框
+  renderSelectionBox(canvas);
 }
 
+function getPatternStyle(id) {
+  const map = {
+    dots: 'radial-gradient(circle, rgba(0,0,0,0.1) 1px, transparent 1px) 0 0 / 10px 10px',
+    stripes: 'repeating-linear-gradient(45deg, rgba(0,0,0,0.05), rgba(0,0,0,0.05) 5px, transparent 5px, transparent 10px)',
+    grid: 'linear-gradient(rgba(0,0,0,0.1) 1px, transparent 1px) 0 0 / 20px 20px, linear-gradient(90deg, rgba(0,0,0,0.1) 1px, transparent 1px) 0 0 / 20px 20px',
+    cross: 'repeating-linear-gradient(0deg, transparent, transparent 10px, rgba(0,0,0,0.05) 10px, rgba(0,0,0,0.05) 12px), repeating-linear-gradient(90deg, transparent, transparent 10px, rgba(0,0,0,0.05) 10px, rgba(0,0,0,0.05) 12px)',
+    polka: 'radial-gradient(circle, rgba(41,182,246,0.3) 2px, transparent 2px) 0 0 / 16px 16px',
+    checker: 'conic-gradient(rgba(0,0,0,0.03) 90deg, transparent 90deg 180deg, rgba(0,0,0,0.03) 180deg 270deg, transparent 270deg) 0 0 / 20px 20px'
+  };
+  return map[id] || map.dots;
+}
+
+/* ================== 图片变换 ================== */
 function getTransform(area) {
-  return cellTransforms[area] || { scale: 1, dx: 0, dy: 0 };
+  return cellTransforms[area] || { scale: 1, dx: 0, dy: 0, rotate: 0, flipH: false, flipV: false, filters: {} };
 }
 
 function setTransform(area, t) {
   cellTransforms[area] = t;
 }
 
-/* 计算图片在板块内的显示尺寸（保持完整，不裁剪） */
 function getImageDisplaySize(imgW, imgH, cellW, cellH, scale) {
   const fitScale = Math.min(cellW / imgW, cellH / imgH);
-  return {
-    w: imgW * fitScale * scale,
-    h: imgH * fitScale * scale,
-    fitScale
-  };
+  return { w: imgW * fitScale * scale, h: imgH * fitScale * scale };
 }
 
-/* 将 transform 应用到 img 元素 */
 function applyImageTransform(img, area, cell) {
   if (!img.naturalWidth) return;
-  const cellW = cell.clientWidth;
-  const cellH = cell.clientHeight;
   const t = getTransform(area);
-  const ds = getImageDisplaySize(img.naturalWidth, img.naturalHeight, cellW, cellH, t.scale);
+  const ds = getImageDisplaySize(img.naturalWidth, img.naturalHeight, cell.clientWidth, cell.clientHeight, t.scale);
+
+  const filters = [];
+  const f = t.filters || {};
+  if (f.brightness !== undefined) filters.push(`brightness(${f.brightness}%)`);
+  if (f.contrast !== undefined) filters.push(`contrast(${f.contrast}%)`);
+  if (f.saturate !== undefined) filters.push(`saturate(${f.saturate}%)`);
+  if (f.blur !== undefined && f.blur > 0) filters.push(`blur(${f.blur}px)`);
+  if (f.grayscale !== undefined) filters.push(`grayscale(${f.grayscale}%)`);
+  if (f.sepia !== undefined) filters.push(`sepia(${f.sepia}%)`);
+  if (f.hueRotate !== undefined) filters.push(`hue-rotate(${f.hueRotate}deg)`);
 
   img.style.width = ds.w + 'px';
   img.style.height = ds.h + 'px';
   img.style.marginLeft = (-ds.w / 2 + t.dx) + 'px';
   img.style.marginTop = (-ds.h / 2 + t.dy) + 'px';
+  img.style.transform = `rotate(${t.rotate || 0}deg) scaleX(${t.flipH ? -1 : 1}) scaleY(${t.flipV ? -1 : 1})`;
+  img.style.filter = filters.join(' ');
 }
 
-/* 限制位移，确保图片不会过度拖出板块 */
-function clampTransform(area, imgW, imgH, cellW, cellH) {
+function clampAndRender(area) {
+  const cell = document.querySelector(`.canvas-cell[data-area="${area}"]`);
+  const img = cell && cell.querySelector('.cell-img');
+  if (img && img.naturalWidth) {
+    const t = getTransform(area);
+    const ds = getImageDisplaySize(img.naturalWidth, img.naturalHeight, cell.clientWidth, cell.clientHeight, t.scale);
+    const halfDiffX = (ds.w - cell.clientWidth) / 2;
+    const halfDiffY = (ds.h - cell.clientHeight) / 2;
+    if (halfDiffX <= 0) t.dx = 0;
+    else t.dx = Math.max(-halfDiffX, Math.min(halfDiffX, t.dx));
+    if (halfDiffY <= 0) t.dy = 0;
+    else t.dy = Math.max(-halfDiffY, Math.min(halfDiffY, t.dy));
+    setTransform(area, t);
+  }
+  renderCanvas();
+}
+
+function setFilter(area, key, value) {
   const t = getTransform(area);
-  const ds = getImageDisplaySize(imgW, imgH, cellW, cellH, t.scale);
-
-  const halfDiffX = (ds.w - cellW) / 2;
-  if (halfDiffX <= 0) t.dx = 0;
-  else t.dx = Math.max(-halfDiffX, Math.min(halfDiffX, t.dx));
-
-  const halfDiffY = (ds.h - cellH) / 2;
-  if (halfDiffY <= 0) t.dy = 0;
-  else t.dy = Math.max(-halfDiffY, Math.min(halfDiffY, t.dy));
-
+  if (!t.filters) t.filters = {};
+  t.filters[key] = value;
   setTransform(area, t);
+  renderCanvas();
 }
 
-/* ================== 单元格交互：进入编辑 / 上传 ================== */
-function handleCellClick(e, area) {
-  if (e.target.classList.contains('remove-btn')) return;
-  if (hasDragged) { hasDragged = false; return; }
+/* ================== 选中框 ================== */
+function renderSelectionBox(canvas) {
+  if (!selectedId) return;
+  const layout = LAYOUTS[currentLayoutIndex];
+  const uniqueAreas = [...new Set(layout.areas)];
 
-  if (cellImages[area]) {
-    enterEditMode(area);
-  } else {
-    openUploadForCell(area);
+  let rect = null;
+  if (selectedType === 'cell' && uniqueAreas.includes(selectedId)) {
+    const cell = canvas.querySelector(`.canvas-cell[data-area="${selectedId}"]`);
+    if (cell) rect = cell.getBoundingClientRect();
+  } else if (selectedType === 'text') {
+    const layer = textLayers.find(l => l.id === selectedId);
+    const el = canvas.querySelector('.text-layer.selected');
+    if (el) rect = el.getBoundingClientRect();
+  } else if (selectedType === 'sticker') {
+    const el = canvas.querySelector('.sticker-layer.selected');
+    if (el) rect = el.getBoundingClientRect();
   }
+
+  if (!rect) return;
+  const canvasRect = canvas.getBoundingClientRect();
+  const box = document.createElement('div');
+  box.className = 'selection-box';
+  box.style.left = (rect.left - canvasRect.left) + 'px';
+  box.style.top = (rect.top - canvasRect.top) + 'px';
+  box.style.width = rect.width + 'px';
+  box.style.height = rect.height + 'px';
+  box.style.transform = selectedType === 'cell' ? 'none' : `translate(-50%, -50%) rotate(${getLayerRotate()}deg)`;
+
+  // 缩放/旋转手柄
+  ['nw','ne','sw','se'].forEach(pos => {
+    const h = document.createElement('div');
+    h.className = 'resize-handle ' + pos;
+    h.addEventListener('mousedown', (e) => handleResizeStart(e, pos));
+    box.appendChild(h);
+  });
+  const rot = document.createElement('div');
+  rot.className = 'rotate-handle';
+  rot.addEventListener('mousedown', handleRotateStart);
+  box.appendChild(rot);
+
+  canvas.appendChild(box);
 }
 
+function getLayerRotate() {
+  if (selectedType === 'text') {
+    const layer = textLayers.find(l => l.id === selectedId);
+    return layer ? (layer.rotate || 0) : 0;
+  }
+  if (selectedType === 'sticker') {
+    const layer = stickerLayers.find(l => l.id === selectedId);
+    return layer ? (layer.rotate || 0) : 0;
+  }
+  return 0;
+}
+
+/* ================== 对象选择 ================== */
+function selectObject(id, type) {
+  selectedId = id;
+  selectedType = type;
+  updatePropPanel();
+  renderCanvas();
+}
+
+function deselectAll() {
+  selectedId = null;
+  selectedType = null;
+  updatePropPanel();
+  renderCanvas();
+}
+
+/* ================== 鼠标交互 ================== */
 function handleCellMouseDown(e, area) {
-  if (e.target.classList.contains('remove-btn')) return;
+  e.stopPropagation();
+  selectObject(area, 'cell');
+
   if (!cellImages[area]) return;
-
-  if (editingArea !== area) {
-    enterEditMode(area);
-  }
-
   isDragging = true;
-  hasDragged = false;
-  dragStart = { x: e.clientX, y: e.clientY, dx: getTransform(area).dx, dy: getTransform(area).dy };
-  e.preventDefault();
+  dragStart = { x: e.clientX, y: e.clientY, obj: area, ox: getTransform(area).dx, oy: getTransform(area).dy };
 }
 
-/* ================== 图片编辑模式 ================== */
-function enterEditMode(area) {
-  editingArea = area;
-  updateToolbar();
-  renderCanvas();
+function handleLayerMouseDown(e, layer, type) {
+  e.stopPropagation();
+  selectObject(layer.id, type);
+  isDragging = true;
+  dragStart = { x: e.clientX, y: e.clientY, obj: layer, ox: layer.x, oy: layer.y };
 }
 
-function exitEditMode() {
-  editingArea = null;
-  isDragging = false;
-  document.getElementById('editToolbar').classList.remove('show');
-  renderCanvas();
-}
-
-function updateEditImage() {
-  if (!editingArea) return;
-  const cell = document.querySelector(`.canvas-cell[data-area="${editingArea}"]`);
-  const img = cell && cell.querySelector('.cell-img');
-  if (!img || !img.naturalWidth) return;
-  applyImageTransform(img, editingArea, cell);
-}
-
-function updateToolbar() {
-  const toolbar = document.getElementById('editToolbar');
-  if (!editingArea) {
-    toolbar.classList.remove('show');
-    return;
+function handleResizeStart(e, pos) {
+  e.stopPropagation();
+  if (!selectedId) return;
+  isResizing = true;
+  resizeStart = { x: e.clientX, y: e.clientY, pos };
+  if (selectedType === 'text') {
+    const layer = textLayers.find(l => l.id === selectedId);
+    resizeStart.obj = layer;
+    resizeStart.ow = layer.fontSize;
+  } else if (selectedType === 'sticker') {
+    const layer = stickerLayers.find(l => l.id === selectedId);
+    resizeStart.obj = layer;
+    resizeStart.ow = layer.size;
   }
-  toolbar.classList.add('show');
-  const t = getTransform(editingArea);
-  const slider = document.getElementById('editScale');
-  slider.value = Math.round(t.scale * 100);
-  document.getElementById('editScaleVal').textContent = slider.value + '%';
 }
 
-/* 缩放滑块 */
-document.getElementById('editScale').addEventListener('input', (e) => {
-  if (!editingArea) return;
-  const pct = Number(e.target.value);
-  const t = getTransform(editingArea);
-  t.scale = pct / 100;
-  setTransform(editingArea, t);
-  document.getElementById('editScaleVal').textContent = pct + '%';
+function handleRotateStart(e) {
+  e.stopPropagation();
+  if (!selectedId) return;
+  isRotating = true;
+  const canvas = document.getElementById('canvas');
+  const rect = canvas.getBoundingClientRect();
+  let layer = null;
+  if (selectedType === 'text') layer = textLayers.find(l => l.id === selectedId);
+  else if (selectedType === 'sticker') layer = stickerLayers.find(l => l.id === selectedId);
+  if (!layer) return;
+  rotateStart = {
+    x: e.clientX,
+    y: e.clientY,
+    obj: layer,
+    oangle: layer.rotate || 0,
+    cx: rect.left + rect.width * layer.x / 100,
+    cy: rect.top + rect.height * layer.y / 100
+  };
+}
 
-  const cell = document.querySelector(`.canvas-cell[data-area="${editingArea}"]`);
-  const img = cell && cell.querySelector('.cell-img');
-  if (img && img.naturalWidth) {
-    clampTransform(editingArea, img.naturalWidth, img.naturalHeight, cell.clientWidth, cell.clientHeight);
-  }
-  updateEditImage();
-});
-
-/* 重置 */
-document.getElementById('btnResetTransform').addEventListener('click', () => {
-  if (!editingArea) return;
-  setTransform(editingArea, { scale: 1, dx: 0, dy: 0 });
-  updateToolbar();
-  updateEditImage();
-});
-
-/* 完成 */
-document.getElementById('btnDoneEdit').addEventListener('click', () => {
-  exitEditMode();
-});
-
-/* 鼠标滚轮缩放 */
-document.getElementById('canvas').addEventListener('wheel', (e) => {
-  if (!editingArea) return;
-  e.preventDefault();
-  const t = getTransform(editingArea);
-  const delta = e.deltaY > 0 ? -0.05 : 0.05;
-  t.scale = Math.max(0.3, Math.min(3.0, t.scale + delta));
-  setTransform(editingArea, t);
-
-  const cell = document.querySelector(`.canvas-cell[data-area="${editingArea}"]`);
-  const img = cell && cell.querySelector('.cell-img');
-  if (img && img.naturalWidth) {
-    clampTransform(editingArea, img.naturalWidth, img.naturalHeight, cell.clientWidth, cell.clientHeight);
-  }
-  updateToolbar();
-  updateEditImage();
-}, { passive: false });
-
-/* 全局拖拽图片位置 */
 document.addEventListener('mousemove', (e) => {
-  if (!isDragging || !editingArea) return;
-  const cell = document.querySelector(`.canvas-cell[data-area="${editingArea}"]`);
-  const img = cell && cell.querySelector('.cell-img');
-  if (!img || !img.naturalWidth) return;
+  if (isDragging && dragStart.obj) {
+    if (selectedType === 'cell') {
+      const area = dragStart.obj;
+      const cell = document.querySelector(`.canvas-cell[data-area="${area}"]`);
+      const img = cell && cell.querySelector('.cell-img');
+      if (!img || !img.naturalWidth) return;
 
-  const dx = e.clientX - dragStart.x;
-  const dy = e.clientY - dragStart.y;
-  if (Math.abs(dx) > 2 || Math.abs(dy) > 2) hasDragged = true;
+      const t = getTransform(area);
+      const ds = getImageDisplaySize(img.naturalWidth, img.naturalHeight, cell.clientWidth, cell.clientHeight, t.scale);
+      const dx = e.clientX - dragStart.x;
+      const dy = e.clientY - dragStart.y;
+      const halfDiffX = (ds.w - cell.clientWidth) / 2;
+      const halfDiffY = (ds.h - cell.clientHeight) / 2;
 
-  const cellW = cell.clientWidth;
-  const cellH = cell.clientHeight;
-  const t = getTransform(editingArea);
-  const ds = getImageDisplaySize(img.naturalWidth, img.naturalHeight, cellW, cellH, t.scale);
+      if (halfDiffX > 0) t.dx = Math.max(-halfDiffX, Math.min(halfDiffX, dragStart.ox + dx));
+      else t.dx = 0;
+      if (halfDiffY > 0) t.dy = Math.max(-halfDiffY, Math.min(halfDiffY, dragStart.oy + dy));
+      else t.dy = 0;
+      setTransform(area, t);
+      renderCanvas();
+    } else if (selectedType === 'text' || selectedType === 'sticker') {
+      const layer = dragStart.obj;
+      const canvas = document.getElementById('canvas');
+      const rect = canvas.getBoundingClientRect();
+      layer.x = Math.max(0, Math.min(100, dragStart.ox + (e.clientX - dragStart.x) / rect.width * 100));
+      layer.y = Math.max(0, Math.min(100, dragStart.oy + (e.clientY - dragStart.y) / rect.height * 100));
+      renderCanvas();
+    }
+  }
 
-  const halfDiffX = (ds.w - cellW) / 2;
-  const rawDx = dragStart.dx + dx;
-  if (halfDiffX > 0) t.dx = Math.max(-halfDiffX, Math.min(halfDiffX, rawDx));
-  else t.dx = 0;
+  if (isResizing && resizeStart.obj) {
+    const delta = e.clientX - resizeStart.x;
+    if (selectedType === 'text') {
+      resizeStart.obj.fontSize = Math.max(12, resizeStart.ow + delta);
+    } else if (selectedType === 'sticker') {
+      resizeStart.obj.size = Math.max(16, resizeStart.ow + delta);
+    }
+    renderCanvas();
+  }
 
-  const halfDiffY = (ds.h - cellH) / 2;
-  const rawDy = dragStart.dy + dy;
-  if (halfDiffY > 0) t.dy = Math.max(-halfDiffY, Math.min(halfDiffY, rawDy));
-  else t.dy = 0;
-
-  setTransform(editingArea, t);
-  updateEditImage();
+  if (isRotating && rotateStart.obj) {
+    const dy = e.clientY - rotateStart.cy;
+    const dx = e.clientX - rotateStart.cx;
+    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+    rotateStart.obj.rotate = (rotateStart.oangle + angle) % 360;
+    renderCanvas();
+  }
 });
 
 document.addEventListener('mouseup', () => {
   isDragging = false;
+  isResizing = false;
+  isRotating = false;
+  dragStart = { x: 0, y: 0, obj: null, ox: 0, oy: 0 };
 });
 
-/* 点击空白处退出编辑 */
-document.addEventListener('click', (e) => {
-  if (!editingArea) return;
-  if (e.target.closest('.canvas-cell') || e.target.closest('#editToolbar')) return;
-  exitEditMode();
+document.getElementById('canvas').addEventListener('click', (e) => {
+  if (e.target.id === 'canvas') deselectAll();
 });
 
-/* ESC 退出编辑 */
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && editingArea) exitEditMode();
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    if (selectedType === 'text' && document.activeElement?.isContentEditable) return;
+    if (selectedType === 'text') deleteTextLayer(selectedId);
+    else if (selectedType === 'sticker') deleteStickerLayer(selectedId);
+  }
+  if (e.key === 'Escape') deselectAll();
 });
 
-/* ================== 图片上传处理 ================== */
-let pendingArea = null;
+/* ================== 文字/贴纸操作 ================== */
+function addTextLayer() {
+  const id = 'text_' + Date.now();
+  textLayers.push({
+    id, text: '双击编辑文字', x: 50, y: 50,
+    fontSize: 32, fontFamily: 'Microsoft YaHei', color: '#2c3e50',
+    bold: false, italic: false, align: 'center', rotate: 0
+  });
+  selectObject(id, 'text');
+}
 
-function openUploadForCell(area) {
-  pendingArea = area;
-  document.getElementById('fileInput').click();
+function deleteTextLayer(id) {
+  textLayers = textLayers.filter(l => l.id !== id);
+  if (selectedId === id) deselectAll();
+  else renderToolPanel();
+  renderCanvas();
+}
+
+function addStickerLayer(content, type) {
+  const id = 'sticker_' + Date.now();
+  stickerLayers.push({ id, content, type, x: 50, y: 50, size: 48, rotate: 0 });
+  selectObject(id, 'sticker');
+}
+
+function deleteStickerLayer(id) {
+  stickerLayers = stickerLayers.filter(l => l.id !== id);
+  if (selectedId === id) deselectAll();
+  else renderToolPanel();
+  renderCanvas();
+}
+
+/* ================== 图片上传 ================== */
+function readImageToCell(file, area) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    cellImages[area] = e.target.result;
+    cellTransforms[area] = { scale: 1, dx: 0, dy: 0, rotate: 0, flipH: false, flipV: false, filters: {} };
+    renderCanvas();
+    selectObject(area, 'cell');
+  };
+  reader.readAsDataURL(file);
 }
 
 document.getElementById('fileInput').addEventListener('change', (e) => {
@@ -819,75 +1529,294 @@ document.getElementById('fileInput').addEventListener('change', (e) => {
   const layout = LAYOUTS[currentLayoutIndex];
   const uniqueAreas = [...new Set(layout.areas)];
 
-  if (pendingArea) {
-    readImageToCell(files[0], pendingArea);
-  } else if (files.length === 1) {
-    const empty = uniqueAreas.find(a => !cellImages[a]);
-    if (empty) readImageToCell(files[0], empty);
-    else readImageToCell(files[0], uniqueAreas[0]);
-  } else {
-    files.slice(0, uniqueAreas.length).forEach((f, i) => {
-      readImageToCell(f, uniqueAreas[i]);
-    });
-    if (files.length > uniqueAreas.length) {
-      toast(`只使用了前 ${uniqueAreas.length} 张图片`);
-    }
-  }
-  pendingArea = null;
+  files.slice(0, uniqueAreas.length).forEach((f, i) => {
+    const area = uniqueAreas.find(a => !cellImages[a]) || uniqueAreas[i];
+    readImageToCell(f, area);
+  });
+  if (files.length > uniqueAreas.length) toast(`只使用了前 ${uniqueAreas.length} 张图片`);
   e.target.value = '';
 });
 
-function readImageToCell(file, area) {
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    cellImages[area] = e.target.result;
-    cellTransforms[area] = { scale: 1, dx: 0, dy: 0 };
-    renderCanvas();
-    enterEditMode(area);
-  };
-  reader.readAsDataURL(file);
-}
-
 /* ================== 顶部按钮 ================== */
 document.getElementById('btnUpload').addEventListener('click', () => {
-  pendingArea = null;
   document.getElementById('fileInput').click();
 });
 
 document.getElementById('btnClear').addEventListener('click', () => {
-  if (Object.keys(cellImages).length === 0) return;
-  if (!confirm('确定清空所有图片？')) return;
+  if (!Object.keys(cellImages).length && !textLayers.length && !stickerLayers.length) return;
+  if (!confirm('确定清空所有内容？')) return;
   cellImages = {};
   cellTransforms = {};
-  exitEditMode();
+  textLayers = [];
+  stickerLayers = [];
+  deselectAll();
   renderCanvas();
   toast('已清空');
 });
 
-document.getElementById('btnDownload').addEventListener('click', downloadImage);
-
-/* ================== 控制参数 ================== */
-document.getElementById('categorySelect').addEventListener('change', renderLayouts);
-document.getElementById('gap').addEventListener('input', (e) => {
-  state.gap = Number(e.target.value);
-  document.getElementById('gapVal').textContent = state.gap + '%';
-  renderCanvas();
-});
-document.getElementById('radius').addEventListener('input', (e) => {
-  state.radius = Number(e.target.value);
-  document.getElementById('radiusVal').textContent = state.radius + 'px';
-  renderCanvas();
-});
-document.getElementById('bgColor').addEventListener('input', (e) => {
-  state.bgColor = e.target.value;
-  document.getElementById('canvas').style.background = state.bgColor;
-});
-document.getElementById('ratio').addEventListener('change', (e) => {
-  state.ratio = Number(e.target.value);
-  renderCanvas();
+document.getElementById('btnDownload').addEventListener('click', () => {
+  document.getElementById('exportModal').classList.add('show');
 });
 
-/* ================== 全局拖拽 ================== */
+/* ================== 导出设置 ================== */
+document.getElementById('exportScale').addEventListener('input', (e) => {
+  document.getElementById('scaleVal').textContent = e.target.value + 'x';
+});
+document.getElementById('exportQuality').addEventListener('input', (e) => {
+  document.getElementById('qualityVal').textContent = Math.round(e.target.value * 100) + '%';
+});
+document.getElementById('btnCancelExport').addEventListener('click', () => {
+  document.getElementById('exportModal').classList.remove('show');
+});
+document.getElementById('btnConfirmExport').addEventListener('click', downloadImage);
+
+/* ================== 导出图片 ================== */
+function downloadImage() {
+  const format = document.getElementById('exportFormat').value;
+  const scale = Number(document.getElementById('exportScale').value);
+  const quality = Number(document.getElementById('exportQuality').value);
+
+  const layout = LAYOUTS[currentLayoutIndex];
+  const w = state.canvasW * scale;
+  const h = (state.canvasW / state.ratio) * scale;
+  const padding = state.gap / 100 * 60 * scale;
+  const gap = state.gap / 100 * 30 * scale;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+
+  // 背景
+  ctx.save();
+  ctx.fillStyle = state.bgColor;
+  if (state.bgType === 'color') {
+    ctx.fillRect(0, 0, w, h);
+  } else if (state.bgType === 'gradient') {
+    let grad;
+    if (state.bgGradientType === 'linear') {
+      grad = ctx.createLinearGradient(0, 0, w, h);
+    } else {
+      grad = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, Math.max(w,h)/2);
+    }
+    grad.addColorStop(0, state.bgGradient[0]);
+    grad.addColorStop(1, state.bgGradient[1]);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+  } else if (state.bgType === 'pattern') {
+    ctx.fillRect(0, 0, w, h);
+    // 简化：图案导出用纯色背景（完整图案实现较复杂）
+  }
+  ctx.restore();
+
+  // 计算 grid 位置
+  const positions = computeGridPositions(layout, w, h, padding, gap);
+
+  const loadPromises = [];
+  Object.keys(positions).forEach(area => {
+    const p = positions[area];
+    if (!cellImages[area]) return;
+
+    const t = getTransform(area);
+    const img = new Image();
+    const promise = new Promise((resolve) => {
+      img.onload = () => {
+        ctx.save();
+        if (state.radius > 0) {
+          roundedRect(ctx, p.x, p.y, p.w, p.h, state.radius * scale);
+          ctx.clip();
+        }
+
+        // 计算 contain + scale 绘制
+        const fitScale = Math.min(p.w / img.width, p.h / img.height);
+        const baseW = img.width * fitScale * t.scale;
+        const baseH = img.height * fitScale * t.scale;
+        const dx = (t.dx || 0) * scale;
+        const dy = (t.dy || 0) * scale;
+        const cx = p.x + p.w / 2 + dx;
+        const cy = p.y + p.h / 2 + dy;
+
+        ctx.translate(cx, cy);
+        ctx.rotate((t.rotate || 0) * Math.PI / 180);
+        ctx.scale(t.flipH ? -1 : 1, t.flipV ? -1 : 1);
+
+        // 滤镜
+        const f = t.filters || {};
+        const filterStr = [
+          f.brightness !== undefined ? `brightness(${f.brightness}%)` : '',
+          f.contrast !== undefined ? `contrast(${f.contrast}%)` : '',
+          f.saturate !== undefined ? `saturate(${f.saturate}%)` : '',
+          f.blur !== undefined && f.blur > 0 ? `blur(${f.blur * scale}px)` : '',
+          f.grayscale !== undefined ? `grayscale(${f.grayscale}%)` : '',
+          f.sepia !== undefined ? `sepia(${f.sepia}%)` : '',
+          f.hueRotate !== undefined ? `hue-rotate(${f.hueRotate}deg)` : ''
+        ].filter(Boolean).join(' ');
+        if (filterStr) ctx.filter = filterStr;
+
+        ctx.drawImage(img, -baseW / 2, -baseH / 2, baseW, baseH);
+        ctx.restore();
+        resolve();
+      };
+      img.onerror = resolve;
+    });
+    img.src = cellImages[area];
+    loadPromises.push(promise);
+  });
+
+  Promise.all(loadPromises).then(() => {
+    // 绘制边框
+    if (state.borderWidth > 0) {
+      ctx.save();
+      ctx.strokeStyle = state.borderColor;
+      ctx.lineWidth = state.borderWidth * scale;
+      ctx.setLineDash(state.borderStyle === 'dashed' ? [10 * scale, 5 * scale] : state.borderStyle === 'dotted' ? [3 * scale, 3 * scale] : []);
+      ctx.strokeRect(state.borderWidth * scale / 2, state.borderWidth * scale / 2, w - state.borderWidth * scale, h - state.borderWidth * scale);
+      ctx.restore();
+    }
+
+    // 绘制文字
+    textLayers.forEach(layer => {
+      ctx.save();
+      ctx.translate(w * layer.x / 100, h * layer.y / 100);
+      ctx.rotate((layer.rotate || 0) * Math.PI / 180);
+      ctx.font = `${layer.italic ? 'italic ' : ''}${layer.bold ? 'bold ' : ''}${layer.fontSize * scale}px ${layer.fontFamily}`;
+      ctx.fillStyle = layer.color;
+      ctx.textAlign = layer.align;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(layer.text, 0, 0);
+      ctx.restore();
+    });
+
+    // 绘制贴纸
+    stickerLayers.forEach(layer => {
+      ctx.save();
+      ctx.translate(w * layer.x / 100, h * layer.y / 100);
+      ctx.rotate((layer.rotate || 0) * Math.PI / 180);
+      ctx.font = `${layer.size * scale}px serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(layer.content, 0, 0);
+      ctx.restore();
+    });
+
+    const link = document.createElement('a');
+    link.download = `拼图_${Date.now()}.${format === 'png' ? 'png' : 'jpg'}`;
+    link.href = format === 'png' ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality);
+    link.click();
+    document.getElementById('exportModal').classList.remove('show');
+    toast('已导出图片');
+  });
+}
+
+function roundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function computeGridPositions(layout, totalW, totalH, padding, gap) {
+  const cols = layout.css.gridTemplateColumns.split(' ').length;
+  const rows = layout.css.gridTemplateRows.split(' ').length;
+  const innerW = totalW - padding * 2 - gap * (cols - 1);
+  const innerH = totalH - padding * 2 - gap * (rows - 1);
+  const colW = innerW / cols;
+  const rowH = innerH / rows;
+
+  const areaStrs = layout.css.gridTemplateAreas.replace(/"/g, '').split(' ').filter(Boolean);
+  const areaMap = [];
+  for (let r = 0; r < rows; r++) {
+    const row = [];
+    for (let c = 0; c < cols; c++) row.push(areaStrs[r * cols + c]);
+    areaMap.push(row);
+  }
+
+  const result = {};
+  const used = new Set();
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const name = areaMap[r][c];
+      if (used.has(name)) continue;
+      used.add(name);
+      let minR = r, maxR = r, minC = c, maxC = c;
+      for (let rr = 0; rr < rows; rr++) {
+        for (let cc = 0; cc < cols; cc++) {
+          if (areaMap[rr][cc] === name) {
+            minR = Math.min(minR, rr); maxR = Math.max(maxR, rr);
+            minC = Math.min(minC, cc); maxC = Math.max(maxC, cc);
+          }
+        }
+      }
+      result[name] = {
+        x: padding + minC * (colW + gap),
+        y: padding + minR * (rowH + gap),
+        w: (maxC - minC + 1) * colW + (maxC - minC) * gap,
+        h: (maxR - minR + 1) * rowH + (maxR - minR) * gap
+      };
+    }
+  }
+  return result;
+}
+
+/* ================== 通用 UI 组件 ================== */
+function createSectionTitle(text) {
+  const el = document.createElement('div');
+  el.className = 'prop-section-title';
+  el.textContent = text;
+  return el;
+}
+
+function createRangeRow(label, value, min, max, onChange, unit = '') {
+  const row = document.createElement('div');
+  row.className = 'prop-row';
+  row.innerHTML = `<label>${label}</label>`;
+  const input = document.createElement('input');
+  input.type = 'range';
+  input.min = min;
+  input.max = max;
+  input.value = value;
+  input.oninput = (e) => { onChange(Number(e.target.value)); val.textContent = e.target.value + unit; };
+  const val = document.createElement('span');
+  val.className = 'value';
+  val.style.cssText = 'min-width:40px;text-align:right;font-size:12px;color:#29b6f6;';
+  val.textContent = value + unit;
+  row.appendChild(input);
+  row.appendChild(val);
+  return row;
+}
+
+function createColorRow(label, value, onChange) {
+  const row = document.createElement('div');
+  row.className = 'prop-row';
+  row.innerHTML = `<label>${label}</label>`;
+  const input = document.createElement('input');
+  input.type = 'color';
+  input.value = value;
+  input.oninput = (e) => onChange(e.target.value);
+  row.appendChild(input);
+  const val = document.createElement('span');
+  val.style.cssText = 'font-size:12px;color:#888;flex:1;';
+  val.textContent = value;
+  input.oninput = (e) => { onChange(e.target.value); val.textContent = e.target.value; };
+  row.appendChild(val);
+  return row;
+}
+
+function createInfo(text) {
+  const el = document.createElement('div');
+  el.style.cssText = 'text-align:center;color:#999;font-size:13px;padding:20px 0;';
+  el.textContent = text;
+  return el;
+}
+
+/* ================== 全局拖拽上传 ================== */
 const globalDrop = document.getElementById('globalDrop');
 let dragCounter = 0;
 document.addEventListener('dragenter', (e) => {
@@ -916,139 +1845,7 @@ document.addEventListener('drop', (e) => {
   });
 });
 
-/* ================== 下载（Canvas 渲染） ================== */
-function downloadImage() {
-  const layout = LAYOUTS[currentLayoutIndex];
-  const w = state.canvasW;
-  const h = w / state.ratio;
-  const padding = state.gap / 100 * 60;
-  const gap = state.gap / 100 * 30;
-
-  const outputScale = 2;
-  const canvas = document.createElement('canvas');
-  canvas.width = w * outputScale;
-  canvas.height = h * outputScale;
-  const ctx = canvas.getContext('2d');
-
-  ctx.fillStyle = state.bgColor;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  const positions = computeGridPositions(layout, w * outputScale, h * outputScale, padding * outputScale, gap * outputScale);
-
-  const loadPromises = [];
-  Object.keys(positions).forEach(area => {
-    if (!cellImages[area]) return;
-    const p = positions[area];
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    const t = getTransform(area);
-    const s = t.scale || 1;
-    const dx = (t.dx || 0) * outputScale;
-    const dy = (t.dy || 0) * outputScale;
-
-    const p2 = new Promise((resolve) => {
-      img.onload = () => {
-        // 保持图片完整显示（contain）
-        const fitScale = Math.min(p.w / img.width, p.h / img.height);
-        const baseW = img.width * fitScale;
-        const baseH = img.height * fitScale;
-        const dispW = baseW * s;
-        const dispH = baseH * s;
-
-        const centerX = p.x + p.w / 2 + dx;
-        const centerY = p.y + p.h / 2 + dy;
-        const drawX = centerX - dispW / 2;
-        const drawY = centerY - dispH / 2;
-
-        if (state.radius > 0) {
-          ctx.save();
-          roundedRect(ctx, p.x, p.y, p.w, p.h, state.radius * outputScale);
-          ctx.clip();
-          ctx.drawImage(img, 0, 0, img.width, img.height, drawX, drawY, dispW, dispH);
-          ctx.restore();
-        } else {
-          ctx.drawImage(img, 0, 0, img.width, img.height, drawX, drawY, dispW, dispH);
-        }
-        resolve();
-      };
-      img.onerror = resolve;
-    });
-    img.src = cellImages[area];
-    loadPromises.push(p2);
-  });
-
-  Promise.all(loadPromises).then(() => {
-    const link = document.createElement('a');
-    link.download = `拼图_${Date.now()}.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-    toast('已下载拼图');
-  });
-}
-
-function roundedRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
-}
-
-/* ================== 计算 grid 中每个 area 的位置 ================== */
-function computeGridPositions(layout, totalW, totalH, padding, gap) {
-  const cols = layout.css.gridTemplateColumns.split(' ').length;
-  const rows = layout.css.gridTemplateRows.split(' ').length;
-
-  const innerW = totalW - padding * 2 - gap * (cols - 1);
-  const innerH = totalH - padding * 2 - gap * (rows - 1);
-  const colW = innerW / cols;
-  const rowH = innerH / rows;
-
-  const areaStrs = layout.css.gridTemplateAreas.replace(/"/g, '').split(' ').filter(Boolean);
-  const areaMap = [];
-  for (let r = 0; r < rows; r++) {
-    const row = [];
-    for (let c = 0; c < cols; c++) {
-      row.push(areaStrs[r * cols + c]);
-    }
-    areaMap.push(row);
-  }
-
-  const result = {};
-  const used = new Set();
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const name = areaMap[r][c];
-      if (used.has(name)) continue;
-      used.add(name);
-      let minR = r, maxR = r, minC = c, maxC = c;
-      for (let rr = 0; rr < rows; rr++) {
-        for (let cc = 0; cc < cols; cc++) {
-          if (areaMap[rr][cc] === name) {
-            minR = Math.min(minR, rr);
-            maxR = Math.max(maxR, rr);
-            minC = Math.min(minC, cc);
-            maxC = Math.max(maxC, cc);
-          }
-        }
-      }
-      const x = padding + minC * (colW + gap);
-      const y = padding + minR * (rowH + gap);
-      const w = (maxC - minC + 1) * colW + (maxC - minC) * gap;
-      const h = (maxR - minR + 1) * rowH + (maxR - minR) * gap;
-      result[name] = { x, y, w, h };
-    }
-  }
-  return result;
-}
-
-/* ================== 工具 ================== */
+/* ================== 工具函数 ================== */
 function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -1057,21 +1854,12 @@ function toast(msg) {
   toast._t = setTimeout(() => t.classList.remove('show'), 1800);
 }
 
-/* ================== 侧边栏切换（仅版式可用） ================== */
-document.querySelectorAll('.nav-item').forEach(item => {
-  item.addEventListener('click', () => {
-    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-    item.classList.add('active');
-    const tab = item.dataset.tab;
-    if (tab !== 'layout') {
-      toast('该功能开发中，先试试版式拼图吧～');
-    }
-  });
-});
+function bindEvents() {
+  // 已经通过内联事件绑定
+}
 
 /* ================== 启动 ================== */
-renderLayouts();
-renderCanvas();
+init();
 </script>
 </body>
 </html>
