@@ -212,14 +212,15 @@
   }
   .canvas-cell .cell-img {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    left: 50%;
+    top: 50%;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
     pointer-events: none;
     user-select: none;
     -webkit-user-drag: none;
-    transform-origin: center center;
   }
   .canvas-cell.editing .cell-img { pointer-events: auto; cursor: grab; }
   .canvas-cell.editing .cell-img:active { cursor: grabbing; }
@@ -383,7 +384,7 @@
   <!-- 图片编辑工具栏 -->
   <div class="image-edit-toolbar" id="editToolbar">
     <label>缩放</label>
-    <input type="range" id="editScale" min="50" max="300" value="100">
+    <input type="range" id="editScale" min="30" max="300" value="100">
     <span class="edit-value" id="editScaleVal">100%</span>
     <button class="btn btn-secondary" id="btnResetTransform">重置</button>
     <button class="btn btn-primary" id="btnDoneEdit">完成</button>
@@ -562,8 +563,12 @@ function renderCanvas() {
       img.className = 'cell-img';
       img.src = cellImages[area];
       img.draggable = false;
-      const t = getTransform(area);
-      img.style.transform = `translate(${t.dx}px, ${t.dy}px) scale(${t.scale})`;
+
+      if (img.complete && img.naturalWidth) {
+        applyImageTransform(img, area, cell);
+      } else {
+        img.onload = () => applyImageTransform(img, area, cell);
+      }
       cell.appendChild(img);
 
       const rm = document.createElement('div');
@@ -602,6 +607,46 @@ function getTransform(area) {
 
 function setTransform(area, t) {
   cellTransforms[area] = t;
+}
+
+/* 计算图片在板块内的显示尺寸（保持完整，不裁剪） */
+function getImageDisplaySize(imgW, imgH, cellW, cellH, scale) {
+  const fitScale = Math.min(cellW / imgW, cellH / imgH);
+  return {
+    w: imgW * fitScale * scale,
+    h: imgH * fitScale * scale,
+    fitScale
+  };
+}
+
+/* 将 transform 应用到 img 元素 */
+function applyImageTransform(img, area, cell) {
+  if (!img.naturalWidth) return;
+  const cellW = cell.clientWidth;
+  const cellH = cell.clientHeight;
+  const t = getTransform(area);
+  const ds = getImageDisplaySize(img.naturalWidth, img.naturalHeight, cellW, cellH, t.scale);
+
+  img.style.width = ds.w + 'px';
+  img.style.height = ds.h + 'px';
+  img.style.marginLeft = (-ds.w / 2 + t.dx) + 'px';
+  img.style.marginTop = (-ds.h / 2 + t.dy) + 'px';
+}
+
+/* 限制位移，确保图片不会过度拖出板块 */
+function clampTransform(area, imgW, imgH, cellW, cellH) {
+  const t = getTransform(area);
+  const ds = getImageDisplaySize(imgW, imgH, cellW, cellH, t.scale);
+
+  const halfDiffX = (ds.w - cellW) / 2;
+  if (halfDiffX <= 0) t.dx = 0;
+  else t.dx = Math.max(-halfDiffX, Math.min(halfDiffX, t.dx));
+
+  const halfDiffY = (ds.h - cellH) / 2;
+  if (halfDiffY <= 0) t.dy = 0;
+  else t.dy = Math.max(-halfDiffY, Math.min(halfDiffY, t.dy));
+
+  setTransform(area, t);
 }
 
 /* ================== 单元格交互：进入编辑 / 上传 ================== */
@@ -648,9 +693,8 @@ function updateEditImage() {
   if (!editingArea) return;
   const cell = document.querySelector(`.canvas-cell[data-area="${editingArea}"]`);
   const img = cell && cell.querySelector('.cell-img');
-  if (!img) return;
-  const t = getTransform(editingArea);
-  img.style.transform = `translate(${t.dx}px, ${t.dy}px) scale(${t.scale})`;
+  if (!img || !img.naturalWidth) return;
+  applyImageTransform(img, editingArea, cell);
 }
 
 function updateToolbar() {
@@ -674,6 +718,12 @@ document.getElementById('editScale').addEventListener('input', (e) => {
   t.scale = pct / 100;
   setTransform(editingArea, t);
   document.getElementById('editScaleVal').textContent = pct + '%';
+
+  const cell = document.querySelector(`.canvas-cell[data-area="${editingArea}"]`);
+  const img = cell && cell.querySelector('.cell-img');
+  if (img && img.naturalWidth) {
+    clampTransform(editingArea, img.naturalWidth, img.naturalHeight, cell.clientWidth, cell.clientHeight);
+  }
   updateEditImage();
 });
 
@@ -696,8 +746,14 @@ document.getElementById('canvas').addEventListener('wheel', (e) => {
   e.preventDefault();
   const t = getTransform(editingArea);
   const delta = e.deltaY > 0 ? -0.05 : 0.05;
-  t.scale = Math.max(0.5, Math.min(3.0, t.scale + delta));
+  t.scale = Math.max(0.3, Math.min(3.0, t.scale + delta));
   setTransform(editingArea, t);
+
+  const cell = document.querySelector(`.canvas-cell[data-area="${editingArea}"]`);
+  const img = cell && cell.querySelector('.cell-img');
+  if (img && img.naturalWidth) {
+    clampTransform(editingArea, img.naturalWidth, img.naturalHeight, cell.clientWidth, cell.clientHeight);
+  }
   updateToolbar();
   updateEditImage();
 }, { passive: false });
@@ -705,12 +761,29 @@ document.getElementById('canvas').addEventListener('wheel', (e) => {
 /* 全局拖拽图片位置 */
 document.addEventListener('mousemove', (e) => {
   if (!isDragging || !editingArea) return;
+  const cell = document.querySelector(`.canvas-cell[data-area="${editingArea}"]`);
+  const img = cell && cell.querySelector('.cell-img');
+  if (!img || !img.naturalWidth) return;
+
   const dx = e.clientX - dragStart.x;
   const dy = e.clientY - dragStart.y;
   if (Math.abs(dx) > 2 || Math.abs(dy) > 2) hasDragged = true;
+
+  const cellW = cell.clientWidth;
+  const cellH = cell.clientHeight;
   const t = getTransform(editingArea);
-  t.dx = dragStart.dx + dx;
-  t.dy = dragStart.dy + dy;
+  const ds = getImageDisplaySize(img.naturalWidth, img.naturalHeight, cellW, cellH, t.scale);
+
+  const halfDiffX = (ds.w - cellW) / 2;
+  const rawDx = dragStart.dx + dx;
+  if (halfDiffX > 0) t.dx = Math.max(-halfDiffX, Math.min(halfDiffX, rawDx));
+  else t.dx = 0;
+
+  const halfDiffY = (ds.h - cellH) / 2;
+  const rawDy = dragStart.dy + dy;
+  if (halfDiffY > 0) t.dy = Math.max(-halfDiffY, Math.min(halfDiffY, rawDy));
+  else t.dy = 0;
+
   setTransform(editingArea, t);
   updateEditImage();
 });
@@ -870,49 +943,31 @@ function downloadImage() {
     img.crossOrigin = 'anonymous';
     const t = getTransform(area);
     const s = t.scale || 1;
-    const dx = t.dx || 0;
-    const dy = t.dy || 0;
+    const dx = (t.dx || 0) * outputScale;
+    const dy = (t.dy || 0) * outputScale;
 
     const p2 = new Promise((resolve) => {
       img.onload = () => {
-        // 基础 cover 裁剪
-        const cellRatio = p.w / p.h;
-        const imgRatio = img.width / img.height;
-        let sx, sy, sw, sh;
-        if (imgRatio > cellRatio) {
-          sh = img.height;
-          sw = sh * cellRatio;
-          sx = (img.width - sw) / 2;
-          sy = 0;
-        } else {
-          sw = img.width;
-          sh = sw / cellRatio;
-          sx = 0;
-          sy = (img.height - sh) / 2;
-        }
+        // 保持图片完整显示（contain）
+        const fitScale = Math.min(p.w / img.width, p.h / img.height);
+        const baseW = img.width * fitScale;
+        const baseH = img.height * fitScale;
+        const dispW = baseW * s;
+        const dispH = baseH * s;
 
-        // 应用用户缩放与位移
-        let newSw = sw / s;
-        let newSh = sh / s;
-        let centerX = sx + sw / 2 - dx * sw / (p.w * s);
-        let centerY = sy + sh / 2 - dy * sh / (p.h * s);
-        let newSx = centerX - newSw / 2;
-        let newSy = centerY - newSh / 2;
-
-        // 限制在图片范围内
-        newSx = Math.max(0, Math.min(newSx, img.width - newSw));
-        newSy = Math.max(0, Math.min(newSy, img.height - newSh));
-        if (newSw > img.width) { newSw = img.width; newSx = 0; }
-        if (newSh > img.height) { newSh = img.height; newSy = 0; }
+        const centerX = p.x + p.w / 2 + dx;
+        const centerY = p.y + p.h / 2 + dy;
+        const drawX = centerX - dispW / 2;
+        const drawY = centerY - dispH / 2;
 
         if (state.radius > 0) {
           ctx.save();
           roundedRect(ctx, p.x, p.y, p.w, p.h, state.radius * outputScale);
           ctx.clip();
-          ctx.drawImage(img, newSx, newSy, newSw, newSh, p.x, p.y, p.w, p.h);
+          ctx.drawImage(img, 0, 0, img.width, img.height, drawX, drawY, dispW, dispH);
           ctx.restore();
         } else {
-          ctx.drawImage(img, newSx, newSy, newSw, newSh, p.x, p.y, p.w, p.h);
+          ctx.drawImage(img, 0, 0, img.width, img.height, drawX, drawY, dispW, dispH);
         }
         resolve();
       };
