@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>自定义拼图工具</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; color: #333; background: #f5f6f8; overflow: hidden; }
+  body { display: flex; }
+
+  /* ========== 左侧导航栏 ========== */
+  .sidebar {
+    width: 72px;
+    background: #2c3e50;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 0;
+    flex-shrink: 0;
+  }
+  .nav-item {
+    width: 100%;
+    padding: 16px 0;
+    text-align: center;
+    cursor: pointer;
+    color: #cfd8dc;
+    font-size: 12px;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+  }
+  .nav-item:hover { color: #fff; background: rgba(255,255,255,0.05); }
+  .nav-item.active { color: #fff; background: rgba(255,255,255,0.1); border-left-color: #29b6f6; }
+  .nav-item .icon { font-size: 22px; display: block; margin-bottom: 4px; }
+
+  /* ========== 中间版式区 ========== */
+  .middle {
+    width: 460px;
+    background: #fff;
+    border-right: 1px solid #e6e8eb;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .middle-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid #e6e8eb;
+  }
+  .category-select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #e0e3e7;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 14px;
+    color: #333;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23999'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 18px;
+  }
+  .layout-grid {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    align-content: start;
+  }
+  .layout-card {
+    aspect-ratio: 1;
+    background: #b0bec5;
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 4px;
+    display: grid;
+    gap: 3px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    overflow: hidden;
+    position: relative;
+  }
+  .layout-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .layout-card.selected { box-shadow: 0 0 0 2px #29b6f6; }
+  .layout-card .vip-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: #ff9800;
+    color: #fff;
+    border-radius: 3px;
+    padding: 2px 4px;
+    font-size: 9px;
+    font-weight: bold;
+    z-index: 2;
+  }
+  .layout-card > div {
+    background: rgba(255,255,255,0.55);
+    border-radius: 1px;
+  }
+
+  /* ========== 底部参数控制 ========== */
+  .control-bar {
+    border-top: 1px solid #e6e8eb;
+    padding: 14px 18px;
+    background: #fafbfc;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .control-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #555; }
+  .control-row label { min-width: 50px; }
+  .control-row input[type="range"] { flex: 1; }
+  .control-row .value { min-width: 40px; text-align: right; color: #29b6f6; font-weight: 500; }
+  .control-row select, .control-row input[type="color"] {
+    flex: 1;
+    padding: 6px 8px;
+    border: 1px solid #e0e3e7;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  /* ========== 右侧画布区 ========== */
+  .canvas-area {
+    flex: 1;
+    background: #ecedf0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .top-bar {
+    background: #fff;
+    border-bottom: 1px solid #e6e8eb;
+    padding: 10px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .top-bar .title { font-size: 15px; font-weight: 600; color: #2c3e50; }
+  .top-bar .actions { display: flex; gap: 8px; }
+  .btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: #29b6f6; color: #fff; }
+  .btn-primary:hover { background: #1e9bd7; }
+  .btn-secondary { background: #fff; color: #555; border: 1px solid #e0e3e7; }
+  .btn-secondary:hover { background: #f5f6f8; }
+
+  .canvas-wrap {
+    flex: 1;
+    overflow: auto;
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .canvas {
+    background: #fff;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    position: relative;
+    /* 画布尺寸由 JS 动态控制 */
+  }
+  .canvas-cell {
+    background: #f0f0f0;
+    border: 2px dashed #c0c4c8;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .canvas-cell:hover { border-color: #29b6f6; }
+  .canvas-cell.has-image { border-style: solid; border-color: transparent; }
+  .canvas-cell .upload-hint {
+    color: #999;
+    font-size: 12px;
+    text-align: center;
+    pointer-events: none;
+    user-select: none;
+    padding: 6px;
+  }
+  .canvas-cell .upload-hint .plus {
+    font-size: 28px;
+    display: block;
+    color: #b0b8bf;
+    margin-bottom: 4px;
+  }
+  .canvas-cell .remove-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 22px;
+    height: 22px;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    z-index: 5;
+  }
+  .canvas-cell:hover .remove-btn { display: flex; }
+  .canvas-cell .remove-btn:hover { background: #f44336; }
+  .canvas-cell.drag-over { border-color: #29b6f6; background-color: #e1f5fe; }
+
+  /* 拖拽上传浮层 */
+  #globalDrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(41, 182, 246, 0.85);
+    color: #fff;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    z-index: 9999;
+    pointer-events: none;
+  }
+  #globalDrop.show { display: flex; }
+
+  /* 隐藏的文件输入 */
+  .hidden-input { display: none; }
+
+  /* Toast 提示 */
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.8);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 4px;
+    font-size: 14px;
+    z-index: 10000;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- 左侧导航栏 -->
+<aside class="sidebar">
+  <div class="nav-item active" data-tab="layout">
+    <span class="icon">▦</span>
+    <span>版式</span>
+  </div>
+  <div class="nav-item" data-tab="image">
+    <span class="icon">🖼</span>
+    <span>图片</span>
+  </div>
+  <div class="nav-item" data-tab="library">
+    <span class="icon">🗂</span>
+    <span>资源库</span>
+  </div>
+  <div class="nav-item" data-tab="text">
+    <span class="icon">T</span>
+    <span>文字</span>
+  </div>
+  <div class="nav-item" data-tab="sticker">
+    <span class="icon">♥</span>
+    <span>剪贴画</span>
+  </div>
+  <div class="nav-item" data-tab="bg">
+    <span class="icon">▤</span>
+    <span>背景</span>
+  </div>
+</aside>
+
+<!-- 中间版式区 -->
+<main class="middle">
+  <div class="middle-header">
+    <select class="category-select" id="categorySelect">
+      <option value="all">所有</option>
+      <option value="2">2 张图片</option>
+      <option value="3">3 张图片</option>
+      <option value="4">4 张图片</option>
+      <option value="5">5 张图片</option>
+      <option value="6">6 张图片</option>
+      <option value="9">9 张图片</option>
+    </select>
+  </div>
+  <div class="layout-grid" id="layoutGrid"></div>
+
+  <div class="control-bar">
+    <div class="control-row">
+      <label>间距</label>
+      <input type="range" id="gap" min="0" max="50" value="10">
+      <span class="value" id="gapVal">10%</span>
+    </div>
+    <div class="control-row">
+      <label>圆角</label>
+      <input type="range" id="radius" min="0" max="40" value="0">
+      <span class="value" id="radiusVal">0px</span>
+    </div>
+    <div class="control-row">
+      <label>背景色</label>
+      <input type="color" id="bgColor" value="#ffffff">
+    </div>
+    <div class="control-row">
+      <label>宽高比</label>
+      <select id="ratio">
+        <option value="1">正方形 1:1</option>
+        <option value="0.75">竖版 3:4</option>
+        <option value="0.5625">横屏 16:9</option>
+        <option value="0.8">竖屏 4:5</option>
+        <option value="1.333">横版 4:3</option>
+      </select>
+    </div>
+  </div>
+</main>
+
+<!-- 右侧画布区 -->
+<section class="canvas-area">
+  <div class="top-bar">
+    <div class="title">自定义拼图</div>
+    <div class="actions">
+      <button class="btn btn-secondary" id="btnUpload">上传图片</button>
+      <button class="btn btn-secondary" id="btnClear">清空</button>
+      <button class="btn btn-primary" id="btnDownload">下载图片</button>
+    </div>
+  </div>
+  <div class="canvas-wrap">
+    <div class="canvas" id="canvas"></div>
+  </div>
+</section>
+
+<!-- 全局隐藏文件输入 -->
+<input type="file" class="hidden-input" id="fileInput" accept="image/*" multiple>
+
+<!-- 拖拽浮层 -->
+<div id="globalDrop">📁 拖放图片到任意板块以上传</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================== 数据：版式定义 ==================
+ * 每个版式用 grid-template-areas 描述。
+ * 一个 area 名称对应一个板块，相同的名称 = 同一个板块。
+ * 用 'a a' / 'b c' 等表示合并。
+ */
+const LAYOUTS = [
+  // 1 张
+  { name: '1-单图', count: 1, css: { 'gridTemplateColumns': '1fr', 'gridTemplateRows': '1fr', 'gridTemplateAreas': '"a"' }, areas: ['a'] },
+
+  // 2 张
+  { name: '2-左右', count: 2, css: { 'gridTemplateColumns': '1fr 1fr', 'gridTemplateRows': '1fr', 'gridTemplateAreas': '"a b"' }, areas: ['a','b'] },
+  { name: '2-上下', count: 2, css: { 'gridTemplateColumns': '1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a" "b"' }, areas: ['a','b'] },
+  { name: '2-大左', count: 2, css: { 'gridTemplateColumns': '2fr 1fr', 'gridTemplateRows': '1fr', 'gridTemplateAreas': '"a b"' }, areas: ['a','b'] },
+  { name: '2-大右', count: 2, css: { 'gridTemplateColumns': '1fr 2fr', 'gridTemplateRows': '1fr', 'gridTemplateAreas': '"a b"' }, areas: ['a','b'] },
+
+  // 3 张
+  { name: '3-左大', count: 3, css: { 'gridTemplateColumns': '2fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a b" "a c"' }, areas: ['a','b','c'] },
+  { name: '3-右大', count: 3, css: { 'gridTemplateColumns': '1fr 2fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a b" "c b"' }, areas: ['a','b','c'] },
+  { name: '3-上1下2', count: 3, css: { 'gridTemplateColumns': '1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a a" "b c"' }, areas: ['a','b','c'] },
+  { name: '3-竖排', count: 3, css: { 'gridTemplateColumns': '1fr', 'gridTemplateRows': '1fr 1fr 1fr', 'gridTemplateAreas': '"a" "b" "c"' }, areas: ['a','b','c'] },
+  { name: '3-横排', count: 3, css: { 'gridTemplateColumns': '1fr 1fr 1fr', 'gridTemplateRows': '1fr', 'gridTemplateAreas': '"a b c"' }, areas: ['a','b','c'] },
+
+  // 4 张
+  { name: '4-田字', count: 4, css: { 'gridTemplateColumns': '1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a b" "c d"' }, areas: ['a','b','c','d'] },
+  { name: '4-上1下3', count: 4, css: { 'gridTemplateColumns': '1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a a a" "b c d"' }, areas: ['a','b','c','d'] },
+  { name: '4-左1右3', count: 4, css: { 'gridTemplateColumns': '1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a b c" "a d d"' }, areas: ['a','b','c','d'] },
+  { name: '4-中十字', count: 4, css: { 'gridTemplateColumns': '1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr 1fr', 'gridTemplateAreas': '"a a b" "c d b" "c e b"' }, areas: ['a','b','c','d'] },
+  { name: '4-左大', count: 4, css: { 'gridTemplateColumns': '2fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a b c" "a d d"' }, areas: ['a','b','c','d'] },
+  { name: '4-横排', count: 4, css: { 'gridTemplateColumns': '1fr 1fr 1fr 1fr', 'gridTemplateRows': '1fr', 'gridTemplateAreas': '"a b c d"' }, areas: ['a','b','c','d'] },
+
+  // 5 张
+  { name: '5-上1下4', count: 5, css: { 'gridTemplateColumns': '1fr 1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a a a a" "b c d e"' }, areas: ['a','b','c','d','e'] },
+  { name: '5-左1右4', count: 5, css: { 'gridTemplateColumns': '1fr 1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a b c d" "a e e e"' }, areas: ['a','b','c','d','e'] },
+  { name: '5-中心大', count: 5, css: { 'gridTemplateColumns': '1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr 1fr', 'gridTemplateAreas': '"a b c" "d e e" "d f g"' }, areas: ['a','b','c','d','e','f','g'] },
+  { name: '5-横排', count: 5, css: { 'gridTemplateColumns': '1fr 1fr 1fr 1fr 1fr', 'gridTemplateRows': '1fr', 'gridTemplateAreas': '"a b c d e"' }, areas: ['a','b','c','d','e'] },
+
+  // 6 张
+  { name: '6-2x3', count: 6, css: { 'gridTemplateColumns': '1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a b c" "d e f"' }, areas: ['a','b','c','d','e','f'] },
+  { name: '6-3x2', count: 6, css: { 'gridTemplateColumns': '1fr 1fr', 'gridTemplateRows': '1fr 1fr 1fr', 'gridTemplateAreas': '"a b" "c d" "e f"' }, areas: ['a','b','c','d','e','f'] },
+  { name: '6-左大', count: 6, css: { 'gridTemplateColumns': '2fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr 1fr', 'gridTemplateAreas': '"a b c" "a d e" "a f g"' }, areas: ['a','b','c','d','e','f','g'] },
+  { name: '6-上1下5', count: 6, css: { 'gridTemplateColumns': '1fr 1fr 1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr', 'gridTemplateAreas': '"a a a a a" "b c d e f"' }, areas: ['a','b','c','d','e','f'] },
+
+  // 9 张
+  { name: '9-3x3', count: 9, css: { 'gridTemplateColumns': '1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr 1fr', 'gridTemplateAreas': '"a b c" "d e f" "g h i"' }, areas: ['a','b','c','d','e','f','g','h','i'] },
+  { name: '9-中心大', count: 9, css: { 'gridTemplateColumns': '1fr 1fr 1fr', 'gridTemplateRows': '1fr 1fr 1fr', 'gridTemplateAreas': '"a b c" "d e f" "g h i"' }, areas: ['a','b','c','d','e','f','g','h','i'] },
+];
+
+/* ================== 状态 ================== */
+let currentLayoutIndex = 13; // 默认 4-田字
+let cellImages = {}; // { areaName: dataURL }
+const state = {
+  gap: 10,
+  radius: 0,
+  bgColor: '#ffffff',
+  ratio: 1, // 宽/高
+  canvasW: 720
+};
+
+/* ================== 初始化版式网格 ================== */
+function renderLayouts() {
+  const grid = document.getElementById('layoutGrid');
+  const filter = document.getElementById('categorySelect').value;
+  grid.innerHTML = '';
+
+  LAYOUTS.forEach((layout, idx) => {
+    if (filter !== 'all' && Number(filter) !== layout.count) return;
+
+    const card = document.createElement('div');
+    card.className = 'layout-card' + (idx === currentLayoutIndex ? ' selected' : '');
+    card.title = layout.name;
+
+    // 缩略图：把该版式的 grid 应用到小卡片
+    const wrapper = document.createElement('div');
+    wrapper.style.display = 'grid';
+    wrapper.style.width = '100%';
+    wrapper.style.height = '100%';
+    wrapper.style.gridTemplateColumns = layout.css.gridTemplateColumns;
+    wrapper.style.gridTemplateRows = layout.css.gridTemplateRows;
+    wrapper.style.gridTemplateAreas = layout.css.gridTemplateAreas;
+    wrapper.style.gap = '2px';
+
+    // 为每个 area 创建一个 cell 缩略图
+    const used = new Set();
+    layout.areas.forEach(area => {
+      if (used.has(area)) return;
+      used.add(area);
+      const cell = document.createElement('div');
+      cell.style.gridArea = area;
+      cell.style.background = 'rgba(255,255,255,0.5)';
+      wrapper.appendChild(cell);
+    });
+
+    card.appendChild(wrapper);
+
+    // VIP 角标（随机装饰）
+    if (idx % 7 === 3) {
+      const badge = document.createElement('div');
+      badge.className = 'vip-badge';
+      badge.textContent = '👑';
+      card.appendChild(badge);
+    }
+
+    card.addEventListener('click', () => {
+      currentLayoutIndex = idx;
+      cellImages = {}; // 切换版式清空图片
+      renderLayouts();
+      renderCanvas();
+      toast('已切换版式，请上传图片');
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+/* ================== 渲染画布 ================== */
+function renderCanvas() {
+  const canvas = document.getElementById('canvas');
+  const layout = LAYOUTS[currentLayoutIndex];
+
+  // 画布尺寸
+  const w = state.canvasW;
+  const h = w / state.ratio;
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  canvas.style.background = state.bgColor;
+  canvas.style.padding = (state.gap / 100 * 60) + 'px'; // 0-30px 内边距
+  canvas.style.borderRadius = '4px';
+
+  // 内部 grid
+  canvas.style.display = 'grid';
+  canvas.style.gridTemplateColumns = layout.css.gridTemplateColumns;
+  canvas.style.gridTemplateRows = layout.css.gridTemplateRows;
+  canvas.style.gridTemplateAreas = layout.css.gridTemplateAreas;
+  canvas.style.gap = (state.gap / 100 * 30) + 'px'; // 板块间距
+  canvas.style.boxSizing = 'border-box';
+
+  canvas.innerHTML = '';
+
+  // 板块去重
+  const used = new Set();
+  layout.areas.forEach(area => {
+    if (used.has(area)) return;
+    used.add(area);
+
+    const cell = document.createElement('div');
+    cell.className = 'canvas-cell';
+    cell.style.gridArea = area;
+    cell.style.borderRadius = state.radius + 'px';
+    cell.dataset.area = area;
+
+    if (cellImages[area]) {
+      cell.classList.add('has-image');
+      cell.style.backgroundImage = `url(${cellImages[area]})`;
+      const rm = document.createElement('div');
+      rm.className = 'remove-btn';
+      rm.textContent = '×';
+      rm.title = '移除该图片';
+      rm.onclick = (e) => { e.stopPropagation(); delete cellImages[area]; renderCanvas(); };
+      cell.appendChild(rm);
+    } else {
+      const hint = document.createElement('div');
+      hint.className = 'upload-hint';
+      hint.innerHTML = '<span class="plus">+</span>点击或拖拽<br>上传图片';
+      cell.appendChild(hint);
+    }
+
+    cell.addEventListener('click', () => openUploadForCell(area));
+    cell.addEventListener('dragover', (e) => { e.preventDefault(); cell.classList.add('drag-over'); });
+    cell.addEventListener('dragleave', () => cell.classList.remove('drag-over'));
+    cell.addEventListener('drop', (e) => {
+      e.preventDefault();
+      cell.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        readImageToCell(file, area);
+      }
+    });
+
+    canvas.appendChild(cell);
+  });
+}
+
+/* ================== 图片上传处理 ================== */
+let pendingArea = null;
+let pendingAreas = []; // 批量上传时
+let pendingAreaIndex = 0;
+
+function openUploadForCell(area) {
+  pendingArea = area;
+  pendingAreas = [];
+  document.getElementById('fileInput').click();
+}
+
+document.getElementById('fileInput').addEventListener('change', (e) => {
+  const files = Array.from(e.target.files).filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+
+  const layout = LAYOUTS[currentLayoutIndex];
+  const uniqueAreas = [...new Set(layout.areas)];
+
+  if (pendingArea) {
+    // 单板块上传
+    readImageToCell(files[0], pendingArea);
+  } else if (files.length === 1) {
+    // 单张图片，填到第一个空板块
+    const empty = uniqueAreas.find(a => !cellImages[a]);
+    if (empty) readImageToCell(files[0], empty);
+    else readImageToCell(files[0], uniqueAreas[0]);
+  } else {
+    // 多张图片，按顺序填到板块
+    files.slice(0, uniqueAreas.length).forEach((f, i) => {
+      readImageToCell(f, uniqueAreas[i]);
+    });
+    if (files.length > uniqueAreas.length) {
+      toast(`只使用了前 ${uniqueAreas.length} 张图片`);
+    }
+  }
+  pendingArea = null;
+  e.target.value = '';
+});
+
+function readImageToCell(file, area) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    cellImages[area] = e.target.result;
+    renderCanvas();
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ================== 顶部按钮 ================== */
+document.getElementById('btnUpload').addEventListener('click', () => {
+  pendingArea = null;
+  document.getElementById('fileInput').click();
+});
+
+document.getElementById('btnClear').addEventListener('click', () => {
+  if (Object.keys(cellImages).length === 0) return;
+  if (!confirm('确定清空所有图片？')) return;
+  cellImages = {};
+  renderCanvas();
+  toast('已清空');
+});
+
+document.getElementById('btnDownload').addEventListener('click', downloadImage);
+
+/* ================== 控制参数 ================== */
+document.getElementById('categorySelect').addEventListener('change', renderLayouts);
+document.getElementById('gap').addEventListener('input', (e) => {
+  state.gap = Number(e.target.value);
+  document.getElementById('gapVal').textContent = state.gap + '%';
+  renderCanvas();
+});
+document.getElementById('radius').addEventListener('input', (e) => {
+  state.radius = Number(e.target.value);
+  document.getElementById('radiusVal').textContent = state.radius + 'px';
+  renderCanvas();
+});
+document.getElementById('bgColor').addEventListener('input', (e) => {
+  state.bgColor = e.target.value;
+  document.getElementById('canvas').style.background = state.bgColor;
+});
+document.getElementById('ratio').addEventListener('change', (e) => {
+  state.ratio = Number(e.target.value);
+  renderCanvas();
+});
+
+/* ================== 全局拖拽 ================== */
+const globalDrop = document.getElementById('globalDrop');
+let dragCounter = 0;
+document.addEventListener('dragenter', (e) => {
+  if (e.dataTransfer && e.dataTransfer.types.includes('Files')) {
+    dragCounter++;
+    globalDrop.classList.add('show');
+  }
+});
+document.addEventListener('dragleave', () => {
+  dragCounter--;
+  if (dragCounter <= 0) { dragCounter = 0; globalDrop.classList.remove('show'); }
+});
+document.addEventListener('dragover', (e) => e.preventDefault());
+document.addEventListener('drop', (e) => {
+  e.preventDefault();
+  globalDrop.classList.remove('show');
+  dragCounter = 0;
+  // 如果没有落到具体 cell，则自动填充到空板块
+  if (e.target.closest('.canvas-cell')) return;
+  const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+  const layout = LAYOUTS[currentLayoutIndex];
+  const uniqueAreas = [...new Set(layout.areas)];
+  files.slice(0, uniqueAreas.length).forEach((f, i) => {
+    const area = uniqueAreas.find(a => !cellImages[a]) || uniqueAreas[i];
+    readImageToCell(f, area);
+  });
+});
+
+/* ================== 下载（Canvas 渲染） ================== */
+function downloadImage() {
+  const layout = LAYOUTS[currentLayoutIndex];
+  const w = state.canvasW;
+  const h = w / state.ratio;
+  const padding = state.gap / 100 * 60;
+  const gap = state.gap / 100 * 30;
+
+  const outputScale = 2; // 输出 2x 高清
+  const canvas = document.createElement('canvas');
+  canvas.width = w * outputScale;
+  canvas.height = h * outputScale;
+  const ctx = canvas.getContext('2d');
+
+  // 背景
+  ctx.fillStyle = state.bgColor;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // 计算每个 area 的实际像素位置
+  const positions = computeGridPositions(layout, w * outputScale, h * outputScale, padding * outputScale, gap * outputScale);
+
+  const loadPromises = [];
+  Object.keys(positions).forEach(area => {
+    if (!cellImages[area]) return;
+    const p = positions[area];
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    const p2 = new Promise((resolve) => {
+      img.onload = () => {
+        // 保持图片比例的 cover 裁剪
+        const cellRatio = p.w / p.h;
+        const imgRatio = img.width / img.height;
+        let sx, sy, sw, sh;
+        if (imgRatio > cellRatio) {
+          // 图片更宽，裁左右
+          sh = img.height;
+          sw = sh * cellRatio;
+          sx = (img.width - sw) / 2;
+          sy = 0;
+        } else {
+          sw = img.width;
+          sh = sw / cellRatio;
+          sx = 0;
+          sy = (img.height - sh) / 2;
+        }
+
+        if (state.radius > 0) {
+          // 圆角裁剪
+          ctx.save();
+          roundedRect(ctx, p.x, p.y, p.w, p.h, state.radius * outputScale);
+          ctx.clip();
+          ctx.drawImage(img, sx, sy, sw, sh, p.x, p.y, p.w, p.h);
+          ctx.restore();
+        } else {
+          ctx.drawImage(img, sx, sy, sw, sh, p.x, p.y, p.w, p.h);
+        }
+        resolve();
+      };
+      img.onerror = resolve;
+    });
+    img.src = cellImages[area];
+    loadPromises.push(p2);
+  });
+
+  Promise.all(loadPromises).then(() => {
+    const link = document.createElement('a');
+    link.download = `拼图_${Date.now()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    toast('已下载拼图');
+  });
+}
+
+function roundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+/* ================== 计算 grid 中每个 area 的位置 ================== */
+function computeGridPositions(layout, totalW, totalH, padding, gap) {
+  const cols = layout.css.gridTemplateColumns.split(' ').length;
+  const rows = layout.css.gridTemplateRows.split(' ').length;
+
+  const innerW = totalW - padding * 2 - gap * (cols - 1);
+  const innerH = totalH - padding * 2 - gap * (rows - 1);
+  const colW = innerW / cols;
+  const rowH = innerH / rows;
+
+  // 解析 grid-template-areas
+  const areaStrs = layout.css.gridTemplateAreas.replace(/"/g, '').split(' ').filter(Boolean);
+  // 重新组织成 row * col 的二维数组
+  const areaMap = [];
+  for (let r = 0; r < rows; r++) {
+    const row = [];
+    for (let c = 0; c < cols; c++) {
+      row.push(areaStrs[r * cols + c]);
+    }
+    areaMap.push(row);
+  }
+
+  // 找到每个 area 的边界
+  const result = {};
+  const used = new Set();
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const name = areaMap[r][c];
+      if (used.has(name)) continue;
+      used.add(name);
+      // 找 name 的边界
+      let minR = r, maxR = r, minC = c, maxC = c;
+      for (let rr = 0; rr < rows; rr++) {
+        for (let cc = 0; cc < cols; cc++) {
+          if (areaMap[rr][cc] === name) {
+            minR = Math.min(minR, rr);
+            maxR = Math.max(maxR, rr);
+            minC = Math.min(minC, cc);
+            maxC = Math.max(maxC, cc);
+          }
+        }
+      }
+      const x = padding + minC * (colW + gap);
+      const y = padding + minR * (rowH + gap);
+      const w = (maxC - minC + 1) * colW + (maxC - minC) * gap;
+      const h = (maxR - minR + 1) * rowH + (maxR - minR) * gap;
+      result[name] = { x, y, w, h };
+    }
+  }
+  return result;
+}
+
+/* ================== 工具 ================== */
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ================== 侧边栏切换（仅版式可用） ================== */
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+    const tab = item.dataset.tab;
+    if (tab !== 'layout') {
+      toast('该功能开发中，先试试版式拼图吧～');
+    }
+  });
+});
+
+/* ================== 启动 ================== */
+renderLayouts();
+renderCanvas();
+</script>
+</body>
+</html>
