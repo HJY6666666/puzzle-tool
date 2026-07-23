@@ -128,20 +128,20 @@
   }
   .layout-card {
     aspect-ratio: 1;
-    background: #f5f5f5;
+    background: #fff;
     border-radius: 6px;
     cursor: pointer;
-    padding: 5px;
+    padding: 4px;
     display: grid;
-    gap: 2px;
+    gap: 4px;
     transition: all 0.15s;
     overflow: hidden;
     position: relative;
-    border: 2px solid transparent;
+    border: 2px solid #e0e0e0;
   }
-  .layout-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+  .layout-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); border-color: #29b6f6; }
   .layout-card.selected { border-color: #29b6f6; background: #e1f5fe; }
-  .layout-card > div { background: #fff; border-radius: 1px; }
+  .layout-card > div { background: #90a4ae; border-radius: 2px; }
 
   /* 主画布区 */
   .workspace {
@@ -180,6 +180,8 @@
     align-items: center;
     justify-content: center;
     transition: border-color 0.15s;
+    min-width: 0;
+    min-height: 0;
   }
   .canvas-cell:hover { border-color: #29b6f6; }
   .canvas-cell.has-image { border-style: solid; border-color: transparent; }
@@ -694,14 +696,21 @@ function renderLayoutPanel(body) {
     card.className = 'layout-card' + (idx === currentLayoutIndex ? ' selected' : '');
 
     const wrapper = document.createElement('div');
-    wrapper.style.cssText = `display:grid;width:100%;height:100%;gridTemplateColumns:${layout.css.gridTemplateColumns};gridTemplateRows:${layout.css.gridTemplateRows};gridTemplateAreas:${layout.css.gridTemplateAreas};gap:2px;`;
+    wrapper.style.cssText = `display:grid;width:100%;height:100%;grid-template-columns:${layout.css.gridTemplateColumns};grid-template-rows:${layout.css.gridTemplateRows};grid-template-areas:${layout.css.gridTemplateAreas};gap:4px;`;
 
     const used = new Set();
+    const areaColors = ['#90a4ae', '#78909c', '#607d8b', '#546e7a', '#455a64', '#37474f'];
+    const colorMap = {};
+    let colorIdx = 0;
+    layout.areas.forEach(area => {
+      if (!colorMap[area]) colorMap[area] = areaColors[colorIdx++ % areaColors.length];
+    });
     layout.areas.forEach(area => {
       if (used.has(area)) return;
       used.add(area);
       const cell = document.createElement('div');
       cell.style.gridArea = area;
+      cell.style.background = colorMap[area];
       wrapper.appendChild(cell);
     });
     card.appendChild(wrapper);
@@ -1143,10 +1152,9 @@ function renderCanvas() {
       img.className = 'cell-img';
       img.src = cellImages[area];
       img.draggable = false;
+      img.onload = () => applyImageTransform(img, area, cell);
       if (img.complete && img.naturalWidth) {
         applyImageTransform(img, area, cell);
-      } else {
-        img.onload = () => applyImageTransform(img, area, cell);
       }
       cell.appendChild(img);
     } else {
@@ -1237,10 +1245,21 @@ function getImageDisplaySize(imgW, imgH, cellW, cellH, scale) {
   return { w: imgW * fitScale * scale, h: imgH * fitScale * scale };
 }
 
-function applyImageTransform(img, area, cell) {
+function applyImageTransform(img, area, cell, attempt = 0) {
   if (!img.naturalWidth) return;
+
+  // 如果 cell 还没有实际尺寸（grid 布局尚未完成），延迟到下一帧重试
+  const cellW = cell.clientWidth;
+  const cellH = cell.clientHeight;
+  if (!cellW || !cellH) {
+    if (cell.isConnected && attempt < 30) {
+      requestAnimationFrame(() => applyImageTransform(img, area, cell, attempt + 1));
+    }
+    return;
+  }
+
   const t = getTransform(area);
-  const ds = getImageDisplaySize(img.naturalWidth, img.naturalHeight, cell.clientWidth, cell.clientHeight, t.scale);
+  const ds = getImageDisplaySize(img.naturalWidth, img.naturalHeight, cellW, cellH, t.scale);
 
   const filters = [];
   const f = t.filters || {};
