@@ -348,6 +348,66 @@
   .filter-item:hover { border-color: #29b6f6; }
   .filter-item.selected { background: #e1f5fe; border-color: #29b6f6; }
 
+  /* 照片属性面板 */
+  .photo-panel-tabs {
+    display: flex;
+    margin: -16px -16px 16px;
+    border-bottom: 1px solid #eee;
+    background: #f7f7f7;
+  }
+  .photo-panel-tab {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    font-size: 14px;
+    color: #666;
+    cursor: pointer;
+    background: #f7f7f7;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .photo-panel-tab:hover { color: #29b6f6; }
+  .photo-panel-tab.active {
+    color: #29b6f6;
+    background: #fff;
+    border-bottom-color: #29b6f6;
+    font-weight: 600;
+  }
+  .photo-prop-title {
+    font-size: 13px;
+    color: #333;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .rotate-flip-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .rotate-flip-btn {
+    aspect-ratio: 1;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #555;
+    transition: all 0.15s;
+  }
+  .rotate-flip-btn:hover { border-color: #29b6f6; color: #29b6f6; }
+  .size-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .size-row .size-icon-small { font-size: 14px; color: #888; }
+  .size-row .size-icon-large { font-size: 22px; color: #888; }
+  .size-row input[type="range"] { flex: 1; }
+
   /* 隐藏输入 */
   .hidden-input { display: none; }
 
@@ -627,6 +687,7 @@ let cellImages = {}; // { area: dataURL }
 let cellTransforms = {}; // { area: { scale, dx, dy, rotate, flipH, flipV, filters: {} } }
 let textLayers = []; // { id, text, x, y, rotate, fontSize, fontFamily, color, bold, italic, align }
 let stickerLayers = []; // { id, content, x, y, rotate, size, type: 'emoji'|'shape' }
+let cellPropTab = 'attr'; // 'attr' | 'effect' 照片右侧面板当前标签
 
 /* ================== 交互状态 ================== */
 let isDragging = false;
@@ -938,19 +999,24 @@ function renderAdjustPanel(body) {
 function updatePropPanel() {
   const panel = document.getElementById('propPanel');
   const body = document.getElementById('propBody');
+  const header = panel.querySelector('.panel-header');
   body.innerHTML = '';
 
   if (!selectedId) {
     panel.classList.remove('show');
+    if (header) header.textContent = '属性设置';
     return;
   }
   panel.classList.add('show');
 
   if (selectedType === 'cell' && cellImages[selectedId]) {
+    if (header) header.textContent = '照片';
     renderCellProps(body, selectedId);
   } else if (selectedType === 'text') {
+    if (header) header.textContent = '属性设置';
     renderTextProps(body, selectedId);
   } else if (selectedType === 'sticker') {
+    if (header) header.textContent = '属性设置';
     renderStickerProps(body, selectedId);
   }
 }
@@ -958,37 +1024,89 @@ function updatePropPanel() {
 function renderCellProps(body, area) {
   const t = getTransform(area);
 
-  body.appendChild(createSectionTitle('图片变换'));
-  body.appendChild(createRangeRow('缩放', Math.round(t.scale * 100), 30, 300, v => { t.scale = v / 100; clampAndRender(area); }, '%'));
-  body.appendChild(createRangeRow('旋转', t.rotate || 0, -180, 180, v => { t.rotate = v; renderCanvas(); }, '°'));
+  // 属性 / 特效 标签
+  const tabs = document.createElement('div');
+  tabs.className = 'photo-panel-tabs';
+  const attrTab = document.createElement('div');
+  attrTab.className = 'photo-panel-tab' + (cellPropTab === 'attr' ? ' active' : '');
+  attrTab.textContent = '属性';
+  attrTab.onclick = () => { cellPropTab = 'attr'; updatePropPanel(); };
+  const effectTab = document.createElement('div');
+  effectTab.className = 'photo-panel-tab' + (cellPropTab === 'effect' ? ' active' : '');
+  effectTab.textContent = '特效';
+  effectTab.onclick = () => { cellPropTab = 'effect'; updatePropPanel(); };
+  tabs.appendChild(attrTab);
+  tabs.appendChild(effectTab);
+  body.appendChild(tabs);
 
-  const flipRow = document.createElement('div');
-  flipRow.className = 'prop-row';
-  const flipH = document.createElement('button');
-  flipH.className = 'btn btn-secondary';
-  flipH.textContent = '↔ 水平翻转';
-  flipH.onclick = () => { t.flipH = !t.flipH; renderCanvas(); };
-  const flipV = document.createElement('button');
-  flipV.className = 'btn btn-secondary';
-  flipV.textContent = '↕ 垂直翻转';
-  flipV.onclick = () => { t.flipV = !t.flipV; renderCanvas(); };
-  flipRow.appendChild(flipH);
-  flipRow.appendChild(flipV);
-  body.appendChild(flipRow);
+  if (cellPropTab === 'attr') {
+    renderPhotoAttr(body, area, t);
+  } else {
+    renderPhotoEffect(body, area, t);
+  }
+}
 
+function renderPhotoAttr(body, area, t) {
+  // 旋转 & 翻转
+  const title1 = document.createElement('div');
+  title1.className = 'photo-prop-title';
+  title1.textContent = '旋转 & 翻转';
+  body.appendChild(title1);
+
+  const grid = document.createElement('div');
+  grid.className = 'rotate-flip-grid';
+  const actions = [
+    { icon: '↺', title: '向左旋转 90°', onClick: () => { t.rotate = ((t.rotate || 0) - 90) % 360; renderCanvas(); updatePropPanel(); } },
+    { icon: '↻', title: '向右旋转 90°', onClick: () => { t.rotate = ((t.rotate || 0) + 90) % 360; renderCanvas(); updatePropPanel(); } },
+    { icon: '⇅', title: '垂直翻转', onClick: () => { t.flipV = !t.flipV; renderCanvas(); } },
+    { icon: '⇄', title: '水平翻转', onClick: () => { t.flipH = !t.flipH; renderCanvas(); } }
+  ];
+  actions.forEach(a => {
+    const btn = document.createElement('button');
+    btn.className = 'rotate-flip-btn';
+    btn.title = a.title;
+    btn.textContent = a.icon;
+    btn.onclick = a.onClick;
+    grid.appendChild(btn);
+  });
+  body.appendChild(grid);
+
+  // 尺寸
+  const title2 = document.createElement('div');
+  title2.className = 'photo-prop-title';
+  title2.textContent = '尺寸';
+  body.appendChild(title2);
+
+  const sizeRow = document.createElement('div');
+  sizeRow.className = 'size-row';
+  sizeRow.innerHTML = '<span class="size-icon-small">👤</span>';
+  const input = document.createElement('input');
+  input.type = 'range';
+  input.min = 30;
+  input.max = 300;
+  input.value = Math.round(t.scale * 100);
+  input.oninput = (e) => {
+    t.scale = Number(e.target.value) / 100;
+    clampAndRender(area);
+  };
+  sizeRow.appendChild(input);
+  sizeRow.innerHTML += '<span class="size-icon-large">👤</span>';
+  body.appendChild(sizeRow);
+
+  // 操作
   body.appendChild(createSectionTitle('操作'));
   const replaceBtn = document.createElement('button');
   replaceBtn.className = 'btn btn-secondary';
   replaceBtn.style.cssText = 'width:100%;margin-bottom:8px;';
   replaceBtn.textContent = '🔄 替换图片';
   replaceBtn.onclick = () => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.onchange = (e) => {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.onchange = (e) => {
       if (e.target.files[0]) readImageToCell(e.target.files[0], area);
     };
-    input.click();
+    inp.click();
   };
   body.appendChild(replaceBtn);
 
@@ -1015,6 +1133,41 @@ function renderCellProps(body, area) {
     updatePropPanel();
   };
   body.appendChild(delBtn);
+}
+
+function renderPhotoEffect(body, area, t) {
+  const f = t.filters || {};
+
+  body.appendChild(createSectionTitle('图片调整'));
+  body.appendChild(createRangeRow('亮度', f.brightness || 100, 0, 200, v => setFilter(area, 'brightness', v)));
+  body.appendChild(createRangeRow('对比度', f.contrast || 100, 0, 200, v => setFilter(area, 'contrast', v)));
+  body.appendChild(createRangeRow('饱和度', f.saturate || 100, 0, 200, v => setFilter(area, 'saturate', v)));
+  body.appendChild(createRangeRow('模糊', f.blur || 0, 0, 20, v => setFilter(area, 'blur', v)));
+
+  body.appendChild(createSectionTitle('快速滤镜'));
+  const filters = [
+    { name: '原图', filters: {} },
+    { name: '黑白', filters: { grayscale: 100, saturate: 0 } },
+    { name: '复古', filters: { sepia: 60, contrast: 90, brightness: 110 } },
+    { name: '鲜艳', filters: { saturate: 150, contrast: 120 } },
+    { name: '暖色', filters: { sepia: 30, brightness: 110, saturate: 120 } },
+    { name: '冷色', filters: { hueRotate: 180, saturate: 80, brightness: 110 } }
+  ];
+  const grid = document.createElement('div');
+  grid.className = 'filter-grid';
+  filters.forEach(flt => {
+    const item = document.createElement('div');
+    item.className = 'filter-item';
+    item.textContent = flt.name;
+    item.onclick = () => {
+      t.filters = { ...flt.filters };
+      setTransform(area, t);
+      renderCanvas();
+      updatePropPanel();
+    };
+    grid.appendChild(item);
+  });
+  body.appendChild(grid);
 }
 
 function renderTextProps(body, id) {
@@ -1414,6 +1567,7 @@ function getLayerRotate() {
 function selectObject(id, type) {
   selectedId = id;
   selectedType = type;
+  if (type === 'cell') cellPropTab = 'attr';
   updatePropPanel();
   renderCanvas();
 }
