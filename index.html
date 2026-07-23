@@ -1131,57 +1131,81 @@ function renderCanvas() {
   canvas.style.boxSizing = 'border-box';
   canvas.style.border = state.borderWidth > 0 ? `${state.borderWidth}px ${state.borderStyle} ${state.borderColor}` : 'none';
 
-  canvas.innerHTML = '';
+  // 增量更新 cell：复用已有 DOM，避免每次重排导致图片重新加载闪烁
+  const existingCells = {};
+  canvas.querySelectorAll('.canvas-cell').forEach(el => { existingCells[el.dataset.area] = el; });
 
   const used = new Set();
   layout.areas.forEach(area => {
     if (used.has(area)) return;
     used.add(area);
 
-    const cell = document.createElement('div');
+    let cell = existingCells[area];
+    if (!cell) {
+      cell = document.createElement('div');
+      cell.className = 'canvas-cell';
+      cell.dataset.area = area;
+      cell.addEventListener('click', (e) => { e.stopPropagation(); selectObject(area, 'cell'); });
+      cell.addEventListener('mousedown', (e) => handleCellMouseDown(e, area));
+      cell.addEventListener('dragover', (e) => { e.preventDefault(); cell.classList.add('drag-over'); });
+      cell.addEventListener('dragleave', () => cell.classList.remove('drag-over'));
+      cell.addEventListener('drop', (e) => {
+        e.preventDefault();
+        cell.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) readImageToCell(file, area);
+      });
+      canvas.appendChild(cell);
+    }
+
     cell.className = 'canvas-cell';
     if (cellImages[area]) cell.classList.add('has-image');
     if (selectedId === area && selectedType === 'cell') cell.classList.add('selected');
     cell.style.gridArea = area;
     cell.style.borderRadius = state.radius + 'px';
     cell.style.boxShadow = state.cellShadow ? '0 4px 12px rgba(0,0,0,0.15)' : 'none';
-    cell.dataset.area = area;
 
     if (cellImages[area]) {
-      const img = document.createElement('img');
-      img.className = 'cell-img';
-      img.src = cellImages[area];
-      img.draggable = false;
-      img.onload = () => applyImageTransform(img, area, cell);
+      let img = cell.querySelector('.cell-img');
+      if (!img) {
+        cell.innerHTML = '';
+        img = document.createElement('img');
+        img.className = 'cell-img';
+        img.draggable = false;
+        cell.appendChild(img);
+      }
+      const src = cellImages[area];
+      if (img.src !== src) {
+        img.src = src;
+        img.onload = () => applyImageTransform(img, area, cell);
+      }
       if (img.complete && img.naturalWidth) {
         applyImageTransform(img, area, cell);
       }
-      cell.appendChild(img);
     } else {
-      const hint = document.createElement('div');
-      hint.className = 'upload-hint';
-      hint.innerHTML = '<span class="plus">+</span>点击或拖拽<br>上传图片';
-      cell.appendChild(hint);
+      if (!cell.querySelector('.upload-hint')) {
+        cell.innerHTML = '<div class="upload-hint"><span class="plus">+</span>点击或拖拽<br>上传图片</div>';
+      }
     }
-
-    cell.addEventListener('click', (e) => { e.stopPropagation(); selectObject(area, 'cell'); });
-    cell.addEventListener('mousedown', (e) => handleCellMouseDown(e, area));
-    cell.addEventListener('dragover', (e) => { e.preventDefault(); cell.classList.add('drag-over'); });
-    cell.addEventListener('dragleave', () => cell.classList.remove('drag-over'));
-    cell.addEventListener('drop', (e) => {
-      e.preventDefault();
-      cell.classList.remove('drag-over');
-      const file = e.dataTransfer.files[0];
-      if (file && file.type.startsWith('image/')) readImageToCell(file, area);
-    });
-
-    canvas.appendChild(cell);
   });
 
-  // 渲染文字层
+  // 移除不再需要的 cell
+  Object.keys(existingCells).forEach(area => {
+    if (!used.has(area)) existingCells[area].remove();
+  });
+
+  // 增量更新文字层
+  const existingText = {};
+  canvas.querySelectorAll('.text-layer').forEach(el => { existingText[el.dataset.id] = el; });
   textLayers.forEach(layer => {
-    const el = document.createElement('div');
-    el.className = 'text-layer';
+    let el = existingText[layer.id];
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'text-layer';
+      el.dataset.id = layer.id;
+      el.addEventListener('mousedown', (e) => handleLayerMouseDown(e, layer, 'text'));
+      canvas.appendChild(el);
+    }
     el.textContent = layer.text;
     el.style.left = layer.x + '%';
     el.style.top = layer.y + '%';
@@ -1192,27 +1216,39 @@ function renderCanvas() {
     el.style.fontWeight = layer.bold ? 'bold' : 'normal';
     el.style.fontStyle = layer.italic ? 'italic' : 'normal';
     el.style.textAlign = layer.align;
+    el.className = 'text-layer' + (selectedId === layer.id && selectedType === 'text' ? ' selected' : '');
     if (selectedId === layer.id && selectedType === 'text') {
-      el.classList.add('selected');
       el.contentEditable = true;
       el.oninput = (e) => { layer.text = e.target.textContent; };
+    } else {
+      el.contentEditable = false;
     }
-    el.addEventListener('mousedown', (e) => handleLayerMouseDown(e, layer, 'text'));
-    canvas.appendChild(el);
+  });
+  Object.keys(existingText).forEach(id => {
+    if (!textLayers.some(l => l.id === id)) existingText[id].remove();
   });
 
-  // 渲染贴纸层
+  // 增量更新贴纸层
+  const existingSticker = {};
+  canvas.querySelectorAll('.sticker-layer').forEach(el => { existingSticker[el.dataset.id] = el; });
   stickerLayers.forEach(layer => {
-    const el = document.createElement('div');
-    el.className = 'sticker-layer';
+    let el = existingSticker[layer.id];
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'sticker-layer';
+      el.dataset.id = layer.id;
+      el.addEventListener('mousedown', (e) => handleLayerMouseDown(e, layer, 'sticker'));
+      canvas.appendChild(el);
+    }
     el.textContent = layer.content;
     el.style.left = layer.x + '%';
     el.style.top = layer.y + '%';
     el.style.transform = `translate(-50%, -50%) rotate(${layer.rotate || 0}deg)`;
     el.style.fontSize = layer.size + 'px';
-    if (selectedId === layer.id && selectedType === 'sticker') el.classList.add('selected');
-    el.addEventListener('mousedown', (e) => handleLayerMouseDown(e, layer, 'sticker'));
-    canvas.appendChild(el);
+    el.className = 'sticker-layer' + (selectedId === layer.id && selectedType === 'sticker' ? ' selected' : '');
+  });
+  Object.keys(existingSticker).forEach(id => {
+    if (!stickerLayers.some(l => l.id === id)) existingSticker[id].remove();
   });
 
   // 选中框
@@ -1306,7 +1342,11 @@ function setFilter(area, key, value) {
 
 /* ================== 选中框 ================== */
 function renderSelectionBox(canvas) {
-  if (!selectedId) return;
+  if (!selectedId) {
+    const old = canvas.querySelector('.selection-box');
+    if (old) old.remove();
+    return;
+  }
   const layout = LAYOUTS[currentLayoutIndex];
   const uniqueAreas = [...new Set(layout.areas)];
 
@@ -1323,29 +1363,39 @@ function renderSelectionBox(canvas) {
     if (el) rect = el.getBoundingClientRect();
   }
 
-  if (!rect) return;
+  if (!rect) {
+    const old = canvas.querySelector('.selection-box');
+    if (old) old.remove();
+    return;
+  }
   const canvasRect = canvas.getBoundingClientRect();
-  const box = document.createElement('div');
-  box.className = 'selection-box';
+
+  let box = canvas.querySelector('.selection-box');
+  const needRebuild = !box || box.dataset.selectedId !== selectedId || box.dataset.selectedType !== selectedType;
+  if (needRebuild) {
+    if (box) box.remove();
+    box = document.createElement('div');
+    box.className = 'selection-box';
+    box.dataset.selectedId = selectedId;
+    box.dataset.selectedType = selectedType;
+    ['nw','ne','sw','se'].forEach(pos => {
+      const h = document.createElement('div');
+      h.className = 'resize-handle ' + pos;
+      h.addEventListener('mousedown', (e) => handleResizeStart(e, pos));
+      box.appendChild(h);
+    });
+    const rot = document.createElement('div');
+    rot.className = 'rotate-handle';
+    rot.addEventListener('mousedown', handleRotateStart);
+    box.appendChild(rot);
+    canvas.appendChild(box);
+  }
+
   box.style.left = (rect.left - canvasRect.left) + 'px';
   box.style.top = (rect.top - canvasRect.top) + 'px';
   box.style.width = rect.width + 'px';
   box.style.height = rect.height + 'px';
   box.style.transform = selectedType === 'cell' ? 'none' : `translate(-50%, -50%) rotate(${getLayerRotate()}deg)`;
-
-  // 缩放/旋转手柄
-  ['nw','ne','sw','se'].forEach(pos => {
-    const h = document.createElement('div');
-    h.className = 'resize-handle ' + pos;
-    h.addEventListener('mousedown', (e) => handleResizeStart(e, pos));
-    box.appendChild(h);
-  });
-  const rot = document.createElement('div');
-  rot.className = 'rotate-handle';
-  rot.addEventListener('mousedown', handleRotateStart);
-  box.appendChild(rot);
-
-  canvas.appendChild(box);
 }
 
 function getLayerRotate() {
